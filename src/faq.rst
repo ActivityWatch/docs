@@ -170,6 +170,48 @@ Once you identify the process, stop it and start ActivityWatch again.
    instance is already listening on the port and prints a clearer message
    instead of a generic ``Address already in use`` error.
 
+.. _windows-reserved-port:
+
+Windows: the port is reserved by Hyper-V, WSL, or Docker
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+On Windows the port can be unavailable even when ``netstat -ano | findstr :5600``
+shows nothing listening, and the server exits immediately at startup (the tray
+reports that it crashed). Windows keeps ranges of TCP ports as *excluded port
+ranges*; applications that try to bind them receive `error 10013 (WSAEACCES)
+<https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/error-10013-wsaeacces-is-returned>`__,
+"An attempt was made to access a socket in a way forbidden by its access
+permissions", instead of the usual "address already in use". These ranges are
+commonly created by the Windows NAT service (WinNAT), which is used by Hyper-V,
+WSL2, and Docker.
+
+Check whether 5600 falls into an excluded range, in an administrator terminal:
+
+.. code-block:: shell
+
+   netsh interface ipv4 show excludedportrange protocol=tcp
+
+If 5600 is inside one of the listed ranges, one workaround is to add it to the
+administered exclusions and restart WinNAT:
+
+.. code-block:: shell
+
+   net stop winnat
+   netsh interface ipv4 add excludedportrange protocol=tcp startport=5600 numberofports=1 store=persistent
+   net start winnat
+
+Stopping WinNAT briefly interrupts container and WSL networking; starting it
+again restores it. ``store=persistent`` keeps the exclusion across reboots (see
+the `netsh interface documentation
+<https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-interface>`__).
+Afterwards, 5600 should appear in the exclusion list marked with ``*`` (an
+administered exclusion), and ActivityWatch should start normally. If the
+problem returns after a Windows update, re-run the check above.
+
+See `ActivityWatch/activitywatch#571
+<https://github.com/ActivityWatch/activitywatch/issues/571>`__ for the
+original report and discussion.
+
 ..
     What happens when my computer is off or asleep?
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
