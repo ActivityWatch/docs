@@ -433,7 +433,7 @@ def _landing_jsonld() -> str:
         "@type": "WebSite",
         "name": f"{project} Documentation",
         "url": "https://docs.activitywatch.net/",
-        "description": f"Documentation for {project}, the {description_short}.",
+        "description": f"Documentation for {project}, the {description_short.removeprefix('The ')}.",
         "publisher": {
             "@type": "Organization",
             "name": project,
