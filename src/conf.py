@@ -19,6 +19,7 @@
 
 # import os
 # import sys
+import json
 from datetime import date
 
 # -- General configuration ------------------------------------------------
@@ -42,6 +43,7 @@ extensions = [
     "sphinx_click",
     "sphinxext.rediraffe",
     "sphinxcontrib.jquery",
+    "sphinxext.opengraph",
 ]
 
 extlinks = {
@@ -81,6 +83,13 @@ author = "Erik Bjäreholt, Johan Bjäreholt, and contributors"
 author_copyright = "ActivityWatch core contributors"
 copyright = f"2016-{date.today().year} {author_copyright}"
 description_short = "The free and open source automated time-tracker"
+
+# OpenGraph and <meta name="description"> tags for link previews.
+# On Read the Docs, og:url is derived from READTHEDOCS_CANONICAL_URL.
+ogp_site_name = project
+ogp_image = "https://activitywatch.net/img/banner.png"
+ogp_image_alt = f"{project}: {description_short}"
+ogp_social_cards = {"enable": False}
 
 # TODO: Automatically detect version (possibly using git tags)
 # The version info for the project you're documenting, acts as replacement for
@@ -413,3 +422,33 @@ texinfo_documents = [
 # If true, do not generate a @detailmenu in the "Top" node's menu.
 #
 # texinfo_no_detailmenu = False
+
+
+# schema.org structured data for the landing page, so crawlers and validators
+# see what the site is without running JS. Injected into the theme's
+# {{ metatags }} slot (the RTD theme renders it inside <head>).
+def _landing_jsonld() -> str:
+    data = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": f"{project} Documentation",
+        "url": "https://docs.activitywatch.net/",
+        "description": f"Documentation for {project}, the {description_short}.",
+        "publisher": {
+            "@type": "Organization",
+            "name": project,
+            "url": "https://activitywatch.net/",
+        },
+    }
+    # "<" is escaped so no field value can close the script element.
+    body = json.dumps(data).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">{body}</script>\n'
+
+
+def _add_landing_jsonld(app, pagename, templatename, context, doctree):
+    if pagename == master_doc:
+        context["metatags"] = context.get("metatags", "") + _landing_jsonld()
+
+
+def setup(app):
+    app.connect("html-page-context", _add_landing_jsonld)
