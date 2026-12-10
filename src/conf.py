@@ -19,6 +19,7 @@
 
 # import os
 # import sys
+import json
 from datetime import date
 
 # -- General configuration ------------------------------------------------
@@ -31,8 +32,7 @@ from datetime import date
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    "m2r2",
-    # "myst_parser",
+    "myst_parser",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosectionlabel",
     "sphinx.ext.viewcode",
@@ -42,13 +42,15 @@ extensions = [
     "sphinx_tabs.tabs",
     "sphinx_click",
     "sphinxext.rediraffe",
+    "sphinxcontrib.jquery",
+    "sphinxext.opengraph",
 ]
 
 extlinks = {
-    "issue": ("https://github.com/ActivityWatch/activitywatch/issues/%s", "issue #"),
-    "gh": ("https://github.com/%s", ""),
-    "gh-user": ("https://github.com/%s", "@"),
-    "gh-aw": ("https://github.com/ActivityWatch/%s", ""),
+    "issue": ("https://github.com/ActivityWatch/activitywatch/issues/%s", "issue #%s"),
+    "gh": ("https://github.com/%s", "%s"),
+    "gh-user": ("https://github.com/%s", "@%s"),
+    "gh-aw": ("https://github.com/ActivityWatch/%s", "%s"),
 }
 
 # Redirects for moved pages
@@ -82,6 +84,13 @@ author_copyright = "ActivityWatch core contributors"
 copyright = f"2016-{date.today().year} {author_copyright}"
 description_short = "The free and open source automated time-tracker"
 
+# OpenGraph and <meta name="description"> tags for link previews.
+# On Read the Docs, og:url is derived from READTHEDOCS_CANONICAL_URL.
+ogp_site_name = project
+ogp_image = "https://activitywatch.net/img/banner.png"
+ogp_image_alt = f"{project}: {description_short}"
+ogp_social_cards = {"enable": False}
+
 # TODO: Automatically detect version (possibly using git tags)
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -99,7 +108,7 @@ release = "v0.13.1"
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = "en"
 
 # There are two options for replacing |today|: either, you set today to some
 # non-false value, then it is used:
@@ -113,7 +122,7 @@ language = None
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This patterns also effect to html_static_path and html_extra_path
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "changelog/*.md"]
 
 # The reST default role (used for this markup: `text`) to use for all
 # documents.
@@ -182,7 +191,23 @@ elif THEME_RTD:
 
     html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
     html_theme_options = {"collapse_navigation": False, "navigation_depth": 4}
+    html_context = {
+        "display_github": True,
+        "github_user": "ActivityWatch",
+        "github_repo": "docs",
+        "github_version": "master",
+        "conf_py_path": "/src/",
+    }
     using_rtd_theme = True
+
+    # Enable "Edit on GitHub" links (fixes #158)
+    html_context = {
+        "display_github": True,
+        "github_user": "ActivityWatch",
+        "github_repo": "docs",
+        "github_version": "master",
+        "conf_py_path": "/src/",
+    }
 
 # The name for this set of Sphinx documents.
 # "<project> v<release> documentation" by default.
@@ -397,3 +422,33 @@ texinfo_documents = [
 # If true, do not generate a @detailmenu in the "Top" node's menu.
 #
 # texinfo_no_detailmenu = False
+
+
+# schema.org structured data for the landing page, so crawlers and validators
+# see what the site is without running JS. Injected into the theme's
+# {{ metatags }} slot (the RTD theme renders it inside <head>).
+def _landing_jsonld() -> str:
+    data = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": f"{project} Documentation",
+        "url": "https://docs.activitywatch.net/",
+        "description": f"Documentation for {project}, the {description_short.removeprefix('The ')}.",
+        "publisher": {
+            "@type": "Organization",
+            "name": project,
+            "url": "https://activitywatch.net/",
+        },
+    }
+    # "<" is escaped so no field value can close the script element.
+    body = json.dumps(data).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">{body}</script>\n'
+
+
+def _add_landing_jsonld(app, pagename, templatename, context, doctree):
+    if pagename == master_doc:
+        context["metatags"] = context.get("metatags", "") + _landing_jsonld()
+
+
+def setup(app):
+    app.connect("html-page-context", _add_landing_jsonld)
