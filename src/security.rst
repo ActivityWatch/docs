@@ -114,6 +114,88 @@ all launcher, browser-extension, or login-session behavior tracked in
 :issue:`75`.
 
 
+Restricting the port to one user on Linux (nftables)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If only one account on a Linux machine should reach ActivityWatch, a firewall
+rule can refuse loopback connections to port 5600 from every other user. This
+works without client support for API keys, so it is useful on its own or as
+defense in depth alongside `API authentication`_. The approach was contributed in
+:issue:`1199`.
+
+Find the UID of the account that should keep access with ``id -u USERNAME``
+(``1000`` below), then save this as ``/etc/nftables.d/activitywatch-uid.nft``:
+
+.. code-block:: text
+
+    # Declare, then delete, so reloading the file never duplicates the rule.
+    table inet activitywatch_uid
+    delete table inet activitywatch_uid
+
+    table inet activitywatch_uid {
+        chain output {
+            type filter hook output priority 0; policy accept;
+            oifname "lo" tcp dport 5600 meta skuid != 1000 reject with tcp reset
+        }
+    }
+
+An ``inet`` table covers both ``127.0.0.1`` and ``::1``. The file creates and
+deletes only its own table and never runs ``flush ruleset``, so rules managed by
+UFW or firewalld are left alone. The rule assumes the server is bound to loopback
+(the default).
+
+To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.service``:
+
+.. code-block:: ini
+
+    [Unit]
+    Description=Restrict ActivityWatch port 5600 to one user
+    After=network-pre.target
+
+    [Service]
+    Type=oneshot
+    RemainAfterExit=yes
+    ExecStart=/usr/sbin/nft -f /etc/nftables.d/activitywatch-uid.nft
+    ExecStop=/usr/sbin/nft delete table inet activitywatch_uid
+
+    [Install]
+    WantedBy=multi-user.target
+
+Then run ``sudo systemctl daemon-reload`` and
+``sudo systemctl enable --now activitywatch-uid-firewall.service``.
+
+To verify, check that the rule is loaded with
+``sudo nft list table inet activitywatch_uid``. Then compare the two accounts:
+
+.. code-block:: sh
+
+    # As the allowed user: prints server info
+    curl http://127.0.0.1:5600/api/0/info
+    # As any other user: fails with "Connection reset by peer" or "Connection refused"
+    curl http://127.0.0.1:5600/api/0/info
+
+Also confirm that your watchers still write to your server after a restart.
+
+To roll back, run ``sudo systemctl disable --now activitywatch-uid-firewall.service``
+(this deletes the table), then remove the unit file and
+``/etc/nftables.d/activitywatch-uid.nft``.
+
+Limitations:
+
+- **Port squatting.** The rule filters who can *connect*, not who can *listen*.
+  If another user starts a server on port 5600 before yours does, your watchers
+  are still allowed to connect and will send your data to *their* server. Check
+  who owns the port with ``sudo ss -ltnp 'sport = :5600'``. API authentication
+  does not prevent this either, since a squatting server can accept any key.
+- **Same-user processes.** Any process running under the allowed UID, including
+  malware, keeps full access.
+- **Root.** Root is refused by the rule but can delete the table at any time.
+- **Port changes.** If you move the server off 5600, update the rule to match.
+- **Data at rest.** The rule protects the API only. Keep your home directory
+  private (for example ``chmod 700 ~``) so other users cannot read the database
+  or config files directly.
+
+
 Deleting sensitive data
 -----------------------
 
