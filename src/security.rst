@@ -140,14 +140,18 @@ Find the UID of the account that should keep access with ``id -u USERNAME``
     table inet activitywatch_uid {
         chain output {
             type filter hook output priority 0; policy accept;
-            oifname "lo" tcp dport 5600 meta skuid != 1000 reject with tcp reset
+            oifname "lo" tcp dport 5600 meta skuid != 1000 counter reject with tcp reset
         }
     }
 
 An ``inet`` table covers both ``127.0.0.1`` and ``::1``. The file creates and
 deletes only its own table and never runs ``flush ruleset``, so rules managed by
-UFW or firewalld are left alone. The rule assumes the server is bound to loopback
-(the default).
+UFW or firewalld are left alone. Check the file's syntax without loading it with
+``sudo nft -c -f /etc/nftables.d/activitywatch-uid.nft``.
+
+The rule only matches loopback traffic. It assumes the server is bound to
+loopback (the default); if you expose the server on another interface, the rule
+does not restrict remote clients.
 
 To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.service``:
 
@@ -155,7 +159,8 @@ To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.serv
 
     [Unit]
     Description=Restrict ActivityWatch port 5600 to one user
-    After=network-pre.target
+    After=nftables.service ufw.service firewalld.service
+    Before=display-manager.service
 
     [Service]
     Type=oneshot
@@ -166,7 +171,10 @@ To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.serv
     [Install]
     WantedBy=multi-user.target
 
-Then run ``sudo systemctl daemon-reload`` and
+Ordering it after the firewall services means a boot-time ``flush ruleset`` runs
+before the table is created, not after. Ordering it before the display manager
+means the rule is in place before anyone logs in and starts ActivityWatch. Then
+run ``sudo systemctl daemon-reload`` and
 ``sudo systemctl enable --now activitywatch-uid-firewall.service``.
 
 To verify, check that the rule is loaded with
@@ -175,11 +183,18 @@ To verify, check that the rule is loaded with
 .. code-block:: sh
 
     # As the allowed user: prints server info
-    curl http://127.0.0.1:5600/api/0/info
-    # As any other user: fails with "Connection reset by peer" or "Connection refused"
-    curl http://127.0.0.1:5600/api/0/info
+    curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
+    # As another user: fails with "Connection reset by peer" or "Connection refused"
+    sudo -u nobody curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
 
-Also confirm that your watchers still write to your server after a restart.
+The rule's counter in ``nft list table`` goes up with each refused connection.
+Also confirm that your watchers still write to your server after a reboot.
+
+If ActivityWatch is installed system-wide with an autostart entry (for example
+``/etc/xdg/autostart/aw-qt.desktop``), it also starts in other users' sessions.
+Disable that entry and add a per-user autostart for the allowed account only;
+otherwise another user's session can start a server that claims the port first
+(see *Port squatting* below).
 
 To roll back, run ``sudo systemctl disable --now activitywatch-uid-firewall.service``
 (this deletes the table). If you added the optional ``include`` line to your main
