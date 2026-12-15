@@ -123,6 +123,11 @@ works without client support for API keys, so it is useful on its own or as
 defense in depth alongside `API authentication`_. The approach was contributed in
 :issue:`1199`.
 
+You need the ``nft`` command (usually the ``nftables`` package; check with
+``command -v nft`` and install it with your distribution's package manager if
+it is missing) and a directory for the rule file. Create the directory with
+``sudo mkdir -p /etc/nftables.d``; some distributions do not ship it.
+
 Find the UID of the account that should keep access with ``id -u USERNAME``
 (``1000`` below), then save this as ``/etc/nftables.d/activitywatch-uid.nft``:
 
@@ -187,6 +192,17 @@ Limitations:
   are still allowed to connect and will send your data to *their* server. Check
   who owns the port with ``sudo ss -ltnp 'sport = :5600'``. API authentication
   does not prevent this either, since a squatting server can accept any key.
+- **Firewall reloads remove the table.** Other tools can rebuild the whole
+  ruleset and silently delete this table. The stock ``/etc/nftables.conf`` on
+  Debian and Arch starts with ``flush ruleset``, so ``systemctl restart nftables``
+  or ``nft -f /etc/nftables.conf`` removes it. The unit still reports
+  ``active (exited)``, and every local user can reach port 5600 again until the
+  next boot. After any firewall reload, re-run
+  ``sudo nft list table inet activitywatch_uid``, and restart
+  ``activitywatch-uid-firewall.service`` if the table is gone. Alternatively,
+  add ``include "/etc/nftables.d/activitywatch-uid.nft"`` to the distribution's
+  main nftables config, after its ``flush ruleset`` line, so the reload
+  re-applies it.
 - **Same-user processes.** Any process running under the allowed UID, including
   malware, keeps full access.
 - **Root.** Root is refused by the rule but can delete the table at any time.
