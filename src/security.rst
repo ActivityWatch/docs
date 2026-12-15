@@ -153,7 +153,9 @@ The rule only matches loopback traffic. It assumes the server is bound to
 loopback (the default); if you expose the server on another interface, the rule
 does not restrict remote clients.
 
-To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.service``:
+To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.service``.
+If ``command -v nft`` reports a path other than ``/usr/sbin/nft``, use that path
+in both ``ExecStart`` and ``ExecStop`` below:
 
 .. code-block:: ini
 
