@@ -28,6 +28,7 @@ jobs:
         poetry install
     - name: Build docs
       run: |
+        python -m unittest discover -s tests
         make html
     - name: Upload build
       uses: actions/upload-artifact@v4

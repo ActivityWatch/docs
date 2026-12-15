@@ -160,7 +160,7 @@ To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.serv
     [Unit]
     Description=Restrict ActivityWatch port 5600 to one user
     After=nftables.service ufw.service firewalld.service
-    Before=display-manager.service
+    Before=systemd-user-sessions.service display-manager.service
 
     [Service]
     Type=oneshot
@@ -172,9 +172,13 @@ To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.serv
     WantedBy=multi-user.target
 
 Ordering it after the firewall services means a boot-time ``flush ruleset`` runs
-before the table is created, not after. Ordering it before the display manager
-means the rule is in place before anyone logs in and starts ActivityWatch. Then
-run ``sudo systemctl daemon-reload`` and
+before the table is created, not after. Ordering it before
+``systemd-user-sessions.service`` and the display manager puts the load attempt
+before normal console, SSH, and graphical logins. This is ordering, not a
+fail-closed dependency: a failed load does not block login, and custom services
+or lingering user services can start independently. If ActivityWatch starts
+from such a service, order that service after this unit too. Verify that the
+rule loaded successfully after boot. Then run ``sudo systemctl daemon-reload`` and
 ``sudo systemctl enable --now activitywatch-uid-firewall.service``.
 
 To verify, check that the rule is loaded with
