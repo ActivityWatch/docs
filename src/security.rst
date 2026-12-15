@@ -166,7 +166,7 @@ To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.serv
     Type=oneshot
     RemainAfterExit=yes
     ExecStart=/usr/sbin/nft -f /etc/nftables.d/activitywatch-uid.nft
-    ExecStop=/usr/sbin/nft delete table inet activitywatch_uid
+    ExecStop=-/usr/sbin/nft delete table inet activitywatch_uid
 
     [Install]
     WantedBy=multi-user.target
