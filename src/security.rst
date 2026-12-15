@@ -182,8 +182,10 @@ To verify, check that the rule is loaded with
 Also confirm that your watchers still write to your server after a restart.
 
 To roll back, run ``sudo systemctl disable --now activitywatch-uid-firewall.service``
-(this deletes the table), then remove the unit file and
-``/etc/nftables.d/activitywatch-uid.nft``.
+(this deletes the table). If you added the optional ``include`` line to your main
+nftables config (see *Firewall reloads remove the table* below), remove it first:
+otherwise later firewall loads fail because the included file is gone. Then remove
+the unit file and ``/etc/nftables.d/activitywatch-uid.nft``.
 
 Limitations:
 
