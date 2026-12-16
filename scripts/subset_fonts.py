@@ -7,6 +7,7 @@ about 0.5-0.7 MB of fonts for glyphs it never shows. Files in html_static_path a
 theme's static files, so writing subsets to src/_static/css/fonts/<same name>.woff2 replaces the
 theme's copies in the build without changing theme.css or conf.py.
 
+  # needs fontTools, which poetry install does not provide: pip install "fonttools[woff]>=4.50" (CI does the same)
   python scripts/subset_fonts.py            # regenerate src/_static/css/fonts/*.woff2 from the installed theme
   python scripts/subset_fonts.py --check _build/html
       # fail if a character in the built pages is covered by the original font but not by the subset
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src/_static/css/fonts"
 FONTS = ["lato-normal", "lato-bold", "lato-normal-italic", "lato-bold-italic", "Roboto-Slab-Regular", "Roboto-Slab-Bold"]
 # Google Fonts' "latin" range plus Latin Extended-A (European names such as č, ł, ő) and the Arrows block
-# (the docs use U+2192), and U+25CF (in a _modules source listing). Full latin-ext would add ~1,000 Lato glyphs (+50 KB per face) for Vietnamese/IPA.
+# (the docs use U+2192), and U+25CF (appeared in a _modules source listing; code is monospace and unscanned, so kept only as slack). Full latin-ext would add ~1,000 Lato glyphs (+50 KB per face) for Vietnamese/IPA.
 UNICODES = ("U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,"
             "U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+FEFF,U+FFFD,U+0100-017F,U+25CF")
 MANIFEST = ROOT / "scripts/subset_fonts.json"  # kept out of _static so it isn't published
@@ -66,7 +67,8 @@ def page_chars(html_dir: Path) -> dict[str, str]:
     seen: dict[str, str] = {}
     for p in sorted(html_dir.rglob("*.html")):
         s = p.read_text(encoding="utf-8", errors="replace")
-        s = re.sub(r"<(script|style)\b.*?</\1>", " ", s, flags=re.S | re.I)
+        # script/style are not text; pre/code render in the theme's monospace stack, not Lato/Roboto Slab
+        s = re.sub(r"<(script|style|pre|code)\b.*?</\1>", " ", s, flags=re.S | re.I)
         for ch in html.unescape(re.sub(r"<[^>]+>", " ", s)):
             seen.setdefault(ch, str(p.relative_to(html_dir)))
     return seen
@@ -78,6 +80,8 @@ def check(html_dir: Path) -> int:
     manifest = json.loads(MANIFEST.read_text())
     if manifest["sphinx_rtd_theme"] != sphinx_rtd_theme.__version__:
         errors.append(f"subsets were made from sphinx_rtd_theme {manifest['sphinx_rtd_theme']}, installed is {sphinx_rtd_theme.__version__}: re-run scripts/subset_fonts.py")
+    if manifest["unicodes"] != UNICODES:
+        errors.append("UNICODES differs from the range the committed subsets were built with: re-run scripts/subset_fonts.py")
     chars = page_chars(html_dir)
     for name in FONTS:
         raw = (theme_fonts() / f"{name}.woff2").read_bytes()
