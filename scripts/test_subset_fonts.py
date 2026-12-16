@@ -57,6 +57,8 @@ class FontAwesomeCoverageTests(unittest.TestCase):
         for markup, missing in [
             ('<a class="icon-home"></a>', None),
             ('<i class="fa fa-rocket"></i>', "U+F135"),
+            ("<i class='fa fa-rocket'></i>", "U+F135"),
+            ('<i class=fa-rocket></i>', "U+F135"),
             ('<div class="rst-content style-external-links"><a class="reference external">link</a></div>', "U+F08E"),
             ('<p>&#xf023;</p>', "U+F023"),
         ]:

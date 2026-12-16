@@ -20,6 +20,7 @@ whose classes all occur in the built HTML/JS, or any page text, uses an FA codep
 """
 import argparse, glob, hashlib, html, io, json, os, re, sys
 from pathlib import Path
+from html.parser import HTMLParser
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -103,9 +104,17 @@ def fa_reachable(html_dir: Path) -> dict[int, str]:
     selector's class names all occur in the built HTML or in the JS that adds markup (theme.js, versions.js),
     plus private-use characters in page text. A superset of what headless Chrome renders (the report's scan)."""
     classes: set[str] = set()
+
+    class ClassParser(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            for name, value in attrs:
+                if name == "class" and value:
+                    classes.update(value.split())
+
     for p in html_dir.rglob("*.html"):
-        for attr in re.findall(r'class="([^"]*)"', p.read_text(encoding="utf-8", errors="replace")):
-            classes |= set(attr.split())
+        parser = ClassParser()
+        parser.feed(p.read_text(encoding="utf-8", errors="replace"))
+        parser.close()
     for p in (html_dir / "_static").rglob("*.js"):
         for attr in re.findall(r'class=\\?["\']([^"\'\\]*)', p.read_text(encoding="utf-8", errors="replace")):
             classes |= set(attr.split())
