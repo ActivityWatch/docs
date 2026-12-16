@@ -1,6 +1,7 @@
 {
   "sphinx_rtd_theme": "3.1.0",
   "unicodes": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+FEFF,U+FFFD,U+0100-017F,U+25CF",
+  "fa_unicodes": "U+0020,U+00A8-00A9,U+00AE,U+00B4,U+00C6,U+00D8,U+2122,U+221E,U+2260,U+F015,U+F02D,U+F06A,U+F09B,U+F0A8,U+F0A9,U+F0C9,U+F0D7,U+F147,U+F196",
   "fonts": {
     "lato-normal": {
       "source_sha256": "983b0caf336e8542214fc17019a4fc5e0360864b92806ca14d55c1fc1c2c5a0f",
@@ -37,6 +38,12 @@
       "source_bytes": 67312,
       "subset_sha256": "edabdfd5a8e650ff33c223e086284508b40f0451d8bed6787a2cf8fdf5648849",
       "subset_bytes": 23056
+    },
+    "fontawesome-webfont": {
+      "source_sha256": "2adefcbc041e7d18fcf2d417879dc5a09997aa64d675b7a3c4b6ce33da13f3fe",
+      "source_bytes": 77160,
+      "subset_sha256": "9cea01deaae2db0ec35ddda91fbc42afc52500970e1723aaf24c2fb7325403b2",
+      "subset_bytes": 1700
     }
   }
 }
