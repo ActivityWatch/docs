@@ -18,3 +18,34 @@ code {
 .rst-content .section ul p {
     margin-bottom: 0px !important;
 }
+
+/* Keep pages from scrolling sideways on phones. */
+.rst-content iframe {
+    max-width: 100%;
+}
+/* Long unbroken names (module paths, URLs, "Source code for aw_transform.x" titles) wrap instead
+   of widening the page. break-word only applies when a word would overflow, so desktop layouts
+   that fit today are unchanged. */
+.rst-content {
+    overflow-wrap: break-word;
+}
+.rst-content table.genindextable td,
+.rst-content table.genindextable td a {
+    overflow-wrap: anywhere;
+}
+/* Autodoc signatures are display: table in sphinx_rtd_theme, so break-word can't shrink them;
+   anywhere lowers their min-content width and only breaks a name that would not fit. */
+.rst-content dl dt.sig {
+    overflow-wrap: anywhere;
+}
+/* sphinx_rtd_theme's mobile breakpoint. Sphinx's span.pre is white-space: nowrap, which makes
+   inline literals and autodoc signatures unbreakable. */
+@media screen and (max-width: 768px) {
+    .rst-content span.pre {
+        white-space: normal;
+    }
+    /* inline literals inside admonitions and autodoc bodies (rtd sets code to nowrap) */
+    .rst-content code.literal {
+        overflow-wrap: anywhere;
+    }
+}
