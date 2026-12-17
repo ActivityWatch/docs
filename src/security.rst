@@ -114,6 +114,127 @@ all launcher, browser-extension, or login-session behavior tracked in
 :issue:`75`.
 
 
+Restricting the port to one user on Linux (nftables)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If only one account on a Linux machine should reach ActivityWatch, a firewall
+rule can refuse loopback connections to port 5600 from every other user. This
+works without client support for API keys, so it is useful on its own or as
+defense in depth alongside `API authentication`_. The approach was contributed in
+:issue:`1199`.
+
+You need the ``nft`` command (usually the ``nftables`` package; check with
+``command -v nft`` and install it with your distribution's package manager if
+it is missing) and a directory for the rule file. Create the directory with
+``sudo mkdir -p /etc/nftables.d``; some distributions do not ship it.
+
+Find the UID of the account that should keep access with ``id -u USERNAME``
+(``1000`` below), then save this as ``/etc/nftables.d/activitywatch-uid.nft``:
+
+.. code-block:: text
+
+    # Declare, then delete, so reloading the file never duplicates the rule.
+    table inet activitywatch_uid
+    delete table inet activitywatch_uid
+
+    table inet activitywatch_uid {
+        chain output {
+            type filter hook output priority 0; policy accept;
+            oifname "lo" tcp dport 5600 meta skuid != 1000 counter reject with tcp reset
+        }
+    }
+
+An ``inet`` table covers both ``127.0.0.1`` and ``::1``. The file creates and
+deletes only its own table and never runs ``flush ruleset``, so rules managed by
+UFW or firewalld are left alone. Check the file's syntax without loading it with
+``sudo nft -c -f /etc/nftables.d/activitywatch-uid.nft``.
+
+The rule only matches loopback traffic. It assumes the server is bound to
+loopback (the default); if you expose the server on another interface, the rule
+does not restrict remote clients.
+
+To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.service``.
+If ``command -v nft`` reports a path other than ``/usr/sbin/nft``, use that path
+in both ``ExecStart`` and ``ExecStop`` below:
+
+.. code-block:: ini
+
+    [Unit]
+    Description=Restrict ActivityWatch port 5600 to one user
+    After=nftables.service ufw.service firewalld.service
+    Before=systemd-user-sessions.service display-manager.service
+
+    [Service]
+    Type=oneshot
+    RemainAfterExit=yes
+    ExecStart=/usr/sbin/nft -f /etc/nftables.d/activitywatch-uid.nft
+    ExecStop=-/usr/sbin/nft delete table inet activitywatch_uid
+
+    [Install]
+    WantedBy=multi-user.target
+
+Ordering it after the firewall services means a boot-time ``flush ruleset`` runs
+before the table is created, not after. Ordering it before
+``systemd-user-sessions.service`` and the display manager puts the load attempt
+before normal console, SSH, and graphical logins. This is ordering, not a
+fail-closed dependency: a failed load does not block login, and custom services
+or lingering user services can start independently. If ActivityWatch starts
+from such a service, order that service after this unit too. Verify that the
+rule loaded successfully after boot. Then run ``sudo systemctl daemon-reload`` and
+``sudo systemctl enable --now activitywatch-uid-firewall.service``.
+
+To verify, check that the rule is loaded with
+``sudo nft list table inet activitywatch_uid``. Then compare the two accounts:
+
+.. code-block:: sh
+
+    # As the allowed user: prints server info
+    curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
+    # As another user: fails with "Connection reset by peer" or "Connection refused"
+    sudo -u nobody curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
+
+The rule's counter in ``nft list table`` goes up with each refused connection.
+Also confirm that your watchers still write to your server after a reboot.
+
+If ActivityWatch is installed system-wide with an autostart entry (for example
+``/etc/xdg/autostart/aw-qt.desktop``), it also starts in other users' sessions.
+Disable that entry and add a per-user autostart for the allowed account only;
+otherwise another user's session can start a server that claims the port first
+(see *Port squatting* below).
+
+To roll back, run ``sudo systemctl disable --now activitywatch-uid-firewall.service``
+(this deletes the table). If you added the optional ``include`` line to your main
+nftables config (see *Firewall reloads remove the table* below), remove it first:
+otherwise later firewall loads fail because the included file is gone. Then remove
+the unit file and ``/etc/nftables.d/activitywatch-uid.nft``.
+
+Limitations:
+
+- **Port squatting.** The rule filters who can *connect*, not who can *listen*.
+  If another user starts a server on port 5600 before yours does, your watchers
+  are still allowed to connect and will send your data to *their* server. Check
+  who owns the port with ``sudo ss -ltnp 'sport = :5600'``. API authentication
+  does not prevent this either, since a squatting server can accept any key.
+- **Firewall reloads remove the table.** Other tools can rebuild the whole
+  ruleset and silently delete this table. The stock ``/etc/nftables.conf`` on
+  Debian and Arch starts with ``flush ruleset``, so ``systemctl restart nftables``
+  or ``nft -f /etc/nftables.conf`` removes it. The unit still reports
+  ``active (exited)``, and every local user can reach port 5600 again until the
+  next boot. After any firewall reload, re-run
+  ``sudo nft list table inet activitywatch_uid``, and restart
+  ``activitywatch-uid-firewall.service`` if the table is gone. Alternatively,
+  add ``include "/etc/nftables.d/activitywatch-uid.nft"`` to the distribution's
+  main nftables config, after its ``flush ruleset`` line, so the reload
+  re-applies it.
+- **Same-user processes.** Any process running under the allowed UID, including
+  malware, keeps full access.
+- **Root.** Root is refused by the rule but can delete the table at any time.
+- **Port changes.** If you move the server off 5600, update the rule to match.
+- **Data at rest.** The rule protects the API only. Keep your home directory
+  private (for example ``chmod 700 ~``) so other users cannot read the database
+  or config files directly.
+
+
 Deleting sensitive data
 -----------------------
 
