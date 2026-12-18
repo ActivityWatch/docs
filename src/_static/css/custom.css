@@ -2,6 +2,17 @@
     text-decoration: line-through;
 }
 
+/* sphinx_rtd_theme sets `.wy-table-responsive table td, th { white-space: nowrap }`, so prose cells never
+   wrap and columns slide under a scrollbar (research/research-edition: 1,758 px hidden at 1280 px).
+   Let table cells wrap, and let long inline literals (registry keys, paths) break. */
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+    white-space: normal;
+}
+.wy-table-responsive table code {
+    overflow-wrap: anywhere;
+}
+
 code {
     /* inspired by the style in GitHub's markdown renderer */
     font-family: SFMono-Regular,Consolas,Liberation Mono,Menlo,monospace;
