@@ -19,8 +19,8 @@
       <br>
       <br>
 
-      <a href="https://github.com/ActivityWatch/activitywatch/actions?query=branch%3Amaster">
-        <img title="Build Status GitHub" alt="Build status" src="https://github.com/ActivityWatch/activitywatch/actions/workflows/release.yml/badge.svg?branch=master" />
+      <a href="https://github.com/ActivityWatch/activitywatch/actions/workflows/release.yml?query=branch%3Amaster+event%3Aschedule">
+        <img title="Nightly Release Status GitHub" alt="Nightly release status" src="https://github.com/ActivityWatch/activitywatch/actions/workflows/release.yml/badge.svg?branch=master&amp;event=schedule" />
       </a>
       <a href="https://docs.activitywatch.net">
         <img title="Documentation" alt="Documentation status" src="https://readthedocs.org/projects/activitywatch/badge/?version=latest" />
