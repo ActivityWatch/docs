@@ -101,9 +101,12 @@ Delete
 
 .. code-block:: shell
 
-    DELETE /api/0/buckets/<bucket_id>?force=1
+    DELETE /api/0/buckets/<bucket_id>
 
-Deletes the bucket **and all its events**. The ``force=1`` parameter is required.
+Deletes the bucket **and all its events**. Older releases of the Python aw-server refused the
+request outside testing mode unless it carried ``?force=1``; aw-server-rust never required it.
+Both servers accept and ignore ``force=1``, so a client that must also support those older
+releases can keep sending it.
 Status codes: ``200``, ``404`` if the bucket does not exist.
 
 Events API
