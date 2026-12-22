@@ -13,8 +13,9 @@ This page is for researchers deciding whether it fits their study. Participants 
 the :doc:`participant instructions <participant-instructions>`.
 
 .. note::
-   *Last reviewed: 2026-09-30, against v0.14.0b5-research.* Desktop builds are
-   **prereleases**. Read the platform status below before planning around a platform.
+   *Release, export and platform status last reviewed: 2026-12-22, against
+   v0.14.4-research.* Desktop builds are **prereleases**. Read the platform status below
+   before planning around a platform.
 
 What it collects
 ----------------
@@ -41,8 +42,8 @@ which browser was used.
 That guarantee does not cover other watchers. The Research Edition server stores whatever
 is sent to it. A default install does not ship ``aw-watcher-web``, but if a participant
 connects it (or any other URL-bearing watcher) to port 5667, those events keep titles and
-URLs and sit in the same export. Studies should tell participants not to add extra
-watchers.
+URLs in the local database, and the export of all buckets is then **refused**. Studies
+should tell participants not to add extra watchers.
 
 There is no telemetry and no study server. The participant exports one JSON file from the
 dashboard and uploads it where the study team asks.
@@ -103,9 +104,13 @@ Platform status
      - Notes
    * - Windows, macOS, Linux
      - Shipped as prereleases
-     - Latest: `v0.14.0b5-research
-       <https://github.com/ActivityWatch/activitywatch/releases/tag/v0.14.0b5-research>`_.
-       The participant instructions cover Windows and macOS.
+     - Latest: `v0.14.4-research
+       <https://github.com/ActivityWatch/activitywatch/releases/tag/v0.14.4-research>`_.
+       The participant instructions cover the classic build on Windows and macOS:
+       ``activitywatch-research-v0.14.4-windows-x86_64-setup.exe``,
+       ``activitywatch-research-v0.14.4-macos-arm64.dmg`` (Apple Silicon) and
+       ``activitywatch-research-v0.14.4-macos-x86_64.dmg`` (Intel). Files starting with
+       ``activitywatch-tauri-`` are the experimental Tauri build.
    * - Android
      - In development
      - ``aw-android`` has a ``research`` build flavor with its own application ID
