@@ -10,12 +10,14 @@ Participant instructions (Research Edition)
 
 .. note::
    **For researchers.** This page is maintained by the ActivityWatch project so that studies
-   can link to it instead of maintaining their own copy of the technical steps. It is kept in
-   sync with the current Research Edition build.
+   do not have to work out the technical steps themselves. It is kept in sync with the current
+   Research Edition build.
+
+   Copy it into your participant materials when the study starts, instead of only linking it,
+   and record which build you copied it for. The page changes as new builds are released.
 
    Adapt freely: add your study name, your contact details, and your upload location.
-   Translate as needed. The parts worth linking rather than copying are the mechanics below,
-   because those are what change between releases.
+   Translate as needed.
 
    *Dashboard, export and filtering behaviour checked against v0.14.4-research on
    2026-12-22 (Linux build). The Windows and macOS installation prompts were last reviewed
@@ -101,10 +103,6 @@ version behaves differently from the public ActivityWatch.
 Notes for researchers
 ---------------------
 
-Copy this page into your participant materials when the study starts, instead of only
-linking it, and record which build you copied it for. The page changes as new builds are
-released.
-
 A few things that reliably cause support questions:
 
 - **Filtering happens at capture, not at export.** The watcher classifies browser titles
@@ -113,7 +111,7 @@ A few things that reliably cause support questions:
   **real hostname**: that is rewritten to ``research-participant`` on export only. A
   researcher comparing the dashboard to an export will see the hostname change, and nothing
   else.
-- **The export fails closed, and that is the alarming one.** If the Research Edition was
+- **The export fails closed, and that is the alarming one.** If the
   Research Edition database contains a URL or an unfiltered window title, the export of all
   buckets is refused. The message says to reinstall on a clean profile. Connecting a browser
   extension (``aw-watcher-web``) to port 5667 is enough to cause this. Tell participants not

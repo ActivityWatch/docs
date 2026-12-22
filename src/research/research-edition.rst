@@ -32,8 +32,8 @@ The desktop Research Edition turns on a privacy filter in ``aw-watcher-window``
   ``research_app_category_map``. Unmapped apps then become ``Excluded``.
 - **Away from computer**: recorded by the regular AFK watcher.
 - **Export**: the participant's computer name is rewritten to ``research-participant``. The
-  export refuses to run if the database contains unfiltered events, for example when the
-  Research Edition was installed over an existing ActivityWatch database.
+  export of all buckets refuses to run if the Research Edition database contains unfiltered
+  events, for example from a browser extension connected to port 5667.
 
 On the ``aw-watcher-window`` path, page titles, URLs, document names and window titles
 are not stored. What *is* visible in the current build: application names, including
@@ -63,7 +63,8 @@ The JSON export from a default Research Edition install is typically small. It
 is an all-bucket export of filtered window events and AFK events. Each event
 has a timestamp and duration; window events keep the application name and the
 study category, with titles and URLs already dropped. Extra watchers connected
-to port 5667 add their own buckets to the same export. Studies that need a
+to port 5667 add their own buckets, and a URL-bearing one makes the export
+refuse (see above). Studies that need a
 firm number for a data-protection review should measure a pilot-week export.
 
 Making a variant for your study
