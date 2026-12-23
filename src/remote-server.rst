@@ -7,9 +7,9 @@ While this is technically possible, it is **not supported** and **strongly disco
 
 There are two common reasons why users wish to do this:
 
-- You are a single user with multiple devices, and they want all their data in one place, and don't have the patience to wait for syncing to be implemented (:issue:`35`).
+- You are a single user with multiple devices, and want all your data in one place.
 
-  - We sympathize with these users, but we don't think that reporting to a central server is a good approach.
+  - Use :doc:`syncing` for that. It works without a central server.
 
 - You have employees or team members you wish to monitor.
 
@@ -35,8 +35,8 @@ But then how do I get all my data in one place?
 
 Your options are:
 
-- Using the :doc:`syncing` feature
-- Manually export & import buckets (recommended)
+- Using the :doc:`syncing` feature (recommended)
+- Manually export & import buckets
 - Find other time tracking software that's more suitable for your usecase
 - Keep reading...
 
