@@ -62,6 +62,22 @@ Running aw-sync yourself
 
 The program comes with ActivityWatch, but your terminal doesn't find it by its name alone. Type the full path:
 
+.. tabs::
+
+   .. code-tab:: powershell Windows
+
+      & "$env:LOCALAPPDATA\Programs\ActivityWatch\aw-server-rust\aw-sync.exe" status
+
+   .. code-tab:: bash macOS
+
+      /Applications/ActivityWatch.app/Contents/Frameworks/aw-sync status
+
+   .. code-tab:: bash Linux
+
+      /opt/activitywatch/aw-server-rust/aw-sync status
+
+That is for the classic app; on Linux, installed from the ``.deb`` package. This is where the program is in each package:
+
 .. list-table::
    :header-rows: 1
 
