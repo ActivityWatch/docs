@@ -22,7 +22,7 @@ Setting up sync on desktop
 
 1. **Share a folder.** Let a file syncing tool such as Syncthing or Dropbox keep the folder ``ActivityWatchSync`` in your home folder the same on all your computers. Create the folder if it isn't there.
 2. **Turn on aw-sync on every computer.** Click the ActivityWatch icon in the tray (on macOS in the menu bar), open **Modules** and click **aw-sync**. It now writes this computer's data into the folder every 5 minutes. It also starts by itself the next time ActivityWatch starts.
-3. **Wait until your syncing tool has copied the folder**, then turn on importing on every computer where you want to see the others. (If importing starts while the folder is only half copied, older activity can stay missing, see below.) When ``aw-sync`` first started, it created a ``config.toml`` in this folder:
+3. **Wait until your syncing tool has copied the folder**, then turn on importing on every computer where you want to see the others. (If importing starts while the folder is only half copied, older activity can stay missing, see below.) When ``aw-sync`` first started, it created a ``config.toml`` in its settings folder (not in ``ActivityWatchSync``):
 
    - Linux: ``~/.config/activitywatch/aw-sync/``
    - macOS: ``~/Library/Application Support/activitywatch/aw-sync/``
