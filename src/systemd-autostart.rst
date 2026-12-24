@@ -9,9 +9,11 @@ avoids the tray application, keeps logs in the user journal, and restarts a
 component if it fails. Do not run these services and ``aw-qt`` at the same
 time: disable the existing ActivityWatch desktop autostart entry first.
 
-The examples assume that the extracted ActivityWatch directory is at
-``~/.local/opt/activitywatch``. Adjust the ``ExecStart`` paths if you installed
-it elsewhere. Create the unit directory with::
+The examples need the classic Linux zip (``activitywatch-v*-linux-x86_64.zip``),
+extracted so that the ActivityWatch directory is at
+``~/.local/opt/activitywatch``. The ``activitywatch-tauri-*`` files don't contain
+``aw-server-rust`` as a separate program. Adjust the ``ExecStart`` paths if you
+installed it elsewhere. Create the unit directory with::
 
    mkdir -p ~/.config/systemd/user
 
