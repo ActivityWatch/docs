@@ -108,7 +108,7 @@ Where your data lives
 Everything ActivityWatch has recorded lives in a per-user directory and survives reinstalls and updates. See :doc:`directories` for the exact paths on Windows, macOS and Linux, and where to find the logs if something goes wrong.
 
 .. note::
-   To back up your data, copy that directory. To start fresh, stop ActivityWatch, delete the directory, and start ActivityWatch again — all your watchers will begin logging from a clean slate.
+   To back up your data, copy that directory. With the classic app on Linux, also copy ``~/.config/activitywatch/aw-server``, which has your categories and settings. To take your data to another computer, see :doc:`new-computer`. To start fresh, stop ActivityWatch, delete the directory, and start ActivityWatch again — all your watchers will begin logging from a clean slate.
 
 Autostart
 =========
