@@ -51,6 +51,10 @@ take minutes, and the server reports itself ready only afterwards. If you go
 back to the Python server for a while, the events it records there are not
 copied again on their own: ``aw-server-rust --import-legacy`` repeats the copy.
 
+Your categories and other settings are not copied. Before you switch, export
+your categories in the web UI under **Settings → Categorization**, and import
+them there once ``aw-server-rust`` is running. See also :doc:`migrating`.
+
 Create ``~/.config/systemd/user/activitywatch-afk.service``:
 
 .. code-block:: ini
