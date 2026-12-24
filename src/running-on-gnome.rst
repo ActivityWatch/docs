@@ -7,6 +7,8 @@ As an alternative for users of GNOME 3 and other desktop environments that don't
 
 GNOME runs Wayland by default, and ``aw-watcher-afk`` and ``aw-watcher-window`` only work on X11 (on Wayland they record ``unknown`` windows). The scripts below therefore start ``aw-awatcher`` instead, a single watcher for both X11 and Wayland. Since v0.14.2 it is included in the Linux packages: it sits next to ``aw-qt`` in the classic install folder, and the Tauri packages bundle it (with the Tauri AppImage or ``.deb``, ``aw-tauri`` starts it for you and you do not need these scripts).
 
+On Wayland, GNOME only tells ``aw-awatcher`` which window is active if you install the `Focused Window D-Bus <https://extensions.gnome.org/extension/5592/focused-window-d-bus/>`_ extension (see :ref:`the Wayland FAQ <wayland>`).
+
 :code:`start.sh`:
 ::
 
