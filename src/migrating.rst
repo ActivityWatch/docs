@@ -39,6 +39,8 @@ Settings and categories are not imported
 
 As of v0.14.5 the import only carries over buckets and events. The settings of the web UI, which include your categories (the ``classes`` setting), the start of day and week, and the landing page, are not imported: aw-server-rust starts with the defaults. The server log does not mention this.
 
+A custom port set in ``aw-server.toml`` is not taken over either: aw-server-rust and the Tauri app listen on 5600 until you set ``port`` in their own ``config.toml`` (in the ``aw-server-rust`` or ``aw-tauri`` folder of the config :doc:`directories`). Watchers and extensions that point at your old port record nothing until then.
+
 To take them along, export your categories first (in the web UI under Settings, "Categorization": Export, then Import on the new server), or copy all settings over with the commands below while the new server is running. The old settings are kept in ``settings.json`` in the ``aw-server`` folder of the config :doc:`directories`; this example is for Linux and needs ``jq`` and ``curl``:
 
 .. code-block:: sh
