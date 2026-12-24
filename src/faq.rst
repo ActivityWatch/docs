@@ -47,6 +47,11 @@ Can I extend ActivityWatch with custom tracking?
 
 Yes! ActivityWatch has a modular architecture built around "watchers" — small programs that track different things and report to a local server. You can write your own watchers using the REST API. The community has built watchers for VS Code, JetBrains IDEs, Spotify, and more. See the :doc:`examples` for how to interact with ActivityWatch programmatically.
 
+Can I use ActivityWatch to monitor other people?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Please don't. ActivityWatch is made for the person whose time it records. It is something people use of their own will and with their full knowledge, not something others force on them. We don't support setups that watch employees; :doc:`remote-server` gives the reasons. If your team wants to share how it spends its time, each person should decide what to pass on: :issue:`233` collects ideas for that.
+
 
 Technical
 ---------
