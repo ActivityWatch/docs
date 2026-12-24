@@ -190,7 +190,8 @@ To verify, check that the rule is loaded with
 
     # As the allowed user: prints server info
     curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
-    # As another user: fails with "Connection reset by peer" or "Connection refused"
+    # As another user: fails, for example with "Couldn't connect to server" (curl 8.5)
+    # or "Connection reset by peer"
     sudo -u nobody curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
 
 The rule's counter in ``nft list table`` goes up with each refused connection.
