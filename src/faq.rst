@@ -95,7 +95,13 @@ What macOS permissions does ActivityWatch need?
 
 The core install asks for as little as possible:
 
-- **Accessibility**: required by ``aw-watcher-window`` to read the active window's title. macOS prompts for it on first run; grant it in *System Settings → Privacy & Security → Accessibility*.
+- **Control of other apps**: ``aw-watcher-window`` needs this permission to read the title of whichever window is in front, so window titles are not recorded without it.
+  macOS prompts for it on first run. Grant it under *System Settings → Privacy & Security*, in the list for your macOS version:
+
+  - macOS 27.3 or later: *System & App Protection Override* (`Apple's explanation <https://support.apple.com/en-us/149699>`__)
+  - macOS 27.0 to 27.2: *Device Control and Data Access*
+  - earlier versions: *Accessibility*
+
 - **Screen Recording**: not used. The window watcher does not capture your screen.
 - **Full Disk Access**: not used by ActivityWatch or any of its bundled watchers.
 
