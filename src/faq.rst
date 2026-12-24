@@ -1,31 +1,70 @@
 FAQ
 ===
 
-..
-   Some of this should probably be moved to a development FAQ.
+General
+-------
 
-.. note::
-   Some of these questions are technically not frequently asked.
+What is ActivityWatch?
+~~~~~~~~~~~~~~~~~~~~~~
+
+ActivityWatch is a free, open-source, automated time tracker that runs on your computer and monitors which applications and websites you use. It works on Windows, macOS, Linux, and Android. Unlike cloud-based time trackers, all data is stored locally on your device for maximum privacy.
+
+Is ActivityWatch really free?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Yes. ActivityWatch is completely free and open-source software, licensed under the MPL-2.0 license. There are no premium tiers, no usage limits, and no ads. It is developed and maintained by volunteers and community contributors.
+
+What platforms does ActivityWatch support?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+ActivityWatch runs on **Windows**, **macOS**, **Linux**, and **Android**. Browser extensions are available for Chrome, Firefox, and Edge to track your web activity. macOS version and architecture support varies by release, so if you need a specific macOS build check the `downloads page <https://activitywatch.net/downloads/>`_ or the `GitHub release assets <https://github.com/ActivityWatch/activitywatch/releases>`_.
+
+Does ActivityWatch track my data privately?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Yes. ActivityWatch follows a `local-first <https://www.inkandswitch.com/local-first.html>`_ approach — all your time tracking data is stored on your own device and is never sent to any server. You have full control over your data and can export, delete, or back it up at any time.
 
 Where is my data stored?
-------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-All your data is stored in a SQLite database in the :ref:`data directory <data-directory>`.
+All your data is stored in a SQLite database in the :ref:`data directory <data-directory>`. Nothing is sent to any cloud service.
+
+How does ActivityWatch compare to RescueTime?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+ActivityWatch is a privacy-first, open-source alternative to RescueTime. Key differences:
+
+- **Data storage**: ActivityWatch keeps everything local on your device, while RescueTime sends data to their cloud servers.
+- **Platform support**: ActivityWatch supports Linux (which RescueTime dropped support for around 2021), plus Windows, macOS, and Android.
+- **Price**: ActivityWatch is completely free. RescueTime charges $12/month for their premium tier.
+- **Extensibility**: ActivityWatch lets you write custom watchers and integrations. RescueTime is a closed system.
+- **Data access**: All your ActivityWatch data is always accessible. RescueTime's free tier limits how far back you can see.
+
+For a detailed comparison, see the `ActivityWatch vs RescueTime <https://activitywatch.net/blog/activitywatch-vs-rescuetime/>`_ blog post and the `general time tracker comparison <https://activitywatch.net/blog/comparing-time-trackers/>`_.
+
+Can I extend ActivityWatch with custom tracking?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Yes! ActivityWatch has a modular architecture built around "watchers" — small programs that track different things and report to a local server. You can write your own watchers using the REST API. The community has built watchers for VS Code, JetBrains IDEs, Spotify, and more. See the :doc:`examples` for how to interact with ActivityWatch programmatically.
+
+
+Technical
+---------
 
 How do I interpret the raw data?
---------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 First, familiarize yourself with the `data model <buckets-and-events>`. After that, you might want to have a look at the `Examples`.
 
 How can I use ActivityWatch with my own code?
----------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 See the `Examples` for different ways to use ActivityWatch programmatically.
 
 .. _how-does-aw-know-when-im-afk:
 
 How does ActivityWatch know when I am AFK?
-------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 On Windows and macOS, we use functionality offered by those platforms to give us the
 time since last input.
@@ -37,8 +76,37 @@ Using this data (seconds since last input) we check if more than 3 minutes have 
 
 If the browser watcher is running, the user will also by default be considered to not be AFK when the active browser tab has sound playing from it. This helps when the user for example watches a video or is in a video/audio meeting.
 
+Can I change when ActivityWatch marks me as AFK?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Yes. The default AFK timeout is 3 minutes. To change it, open the ActivityWatch tray menu, choose the option to open the config folder, then edit ``aw-watcher-afk/aw-watcher-afk.toml``. Set ``timeout`` to the number of seconds without keyboard or mouse activity before ActivityWatch should mark you as AFK.
+For example, ``timeout = 300`` marks you as AFK after 5 minutes.
+
+If the setting is commented out, remove the leading ``#`` before saving.
+After saving the file, restart ActivityWatch or ``aw-watcher-afk`` for the change to take effect.
+
+If idle or locked-screen time is still counted as active time, first check that ``aw-watcher-afk`` is running and that the Timeline view shows an ``afk`` period while you are away.
+See :doc:`configuration` for the related ``aw-watcher-afk`` options.
+
+.. _macos-permissions:
+
+What macOS permissions does ActivityWatch need?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The core install asks for as little as possible:
+
+- **Accessibility**: required by ``aw-watcher-window`` to read the active window's title. macOS prompts for it on first run; grant it in *System Settings → Privacy & Security → Accessibility*.
+- **Screen Recording**: not used. The window watcher does not capture your screen.
+- **Full Disk Access**: not used by ActivityWatch or any of its bundled watchers.
+
+The one exception is the optional, separately installed `aw-import-screentime <https://github.com/ActivityWatch/aw-import-screentime>`_ importer, which reads Apple's Screen Time data store and therefore needs Full Disk Access for the terminal or app that runs it.
+Apple has said that future macOS versions will only grant Full Disk Access with "very explicit user action", so expect an extra confirmation step there.
+You can revoke the permission again at any time in *System Settings → Privacy & Security → Full Disk Access*.
+
+.. _wayland:
+
 Why is the active window logged as "unknown" when using Wayland?
-----------------------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The Wayland protocol does not have a notion of an active window, and it is unlikely to ever have.
 Wayland is also developed with security in mind, so access should be handed out on an app-by-app basis.
@@ -50,11 +118,13 @@ Unfortunately, in Wayland compositors like Gnome's Mutter there is no way at all
 
 - Switch to using X11.
 - Try an alternative AFK and window :ref:`watcher <window-watchers>` which supports Wayland.
+- Try the experimental Tauri distribution (starting with ``v0.14``), which bundles `awatcher <https://github.com/2e3s/awatcher>`_ on Linux for Wayland support. See :doc:`getting-started`.
+- Use the classic Linux distribution from ``v0.14.2`` onwards. It bundles `awatcher <https://github.com/2e3s/awatcher>`_ as ``aw-awatcher``, and on a Wayland session ``aw-qt`` automatically starts it in place of ``aw-watcher-window`` and ``aw-watcher-afk``. Compositor support follows `awatcher's supported environments <https://github.com/2e3s/awatcher#supported-environments>`_: wlroots compositors such as Sway and Hyprland work out of the box, KDE uses a built-in KWin script, and GNOME needs the `Focused Window D-Bus <https://extensions.gnome.org/extension/5592/focused-window-d-bus/>`_ extension for active-window tracking.
 
 You can see the general status of the ability of `getting the active window in Wayland on StackOverflow <https://stackoverflow.com/questions/45465016/how-do-i-get-the-active-window-on-gnome-wayland>`_ or follow `the issue for ActivityWatch tracking the problem <https://github.com/ActivityWatch/activitywatch/issues/92>`_.
 
 How accurate is ActivityWatch?
-------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The design of ActivityWatch is that it consists of multiple watchers which report different types of activities.
 Each watcher has its own flaws in accuracy for different reasons.
@@ -67,7 +137,7 @@ The accuracy will vary depending on use-case and depending on what data you are 
 Even if the tracking was perfect, what should be considered being "active" is subjective.
 
 What happens if it is down or crashes?
---------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ActivityWatch consists of several processes running independently, so one thing crashing will have limited impact on the rest of the system.
 
@@ -75,14 +145,71 @@ If the server crashes or is unavailable, watchers which use the `heartbeat <hear
 
 If a watcher crashes, its bucket will simply remain untouched until it is restarted.
 
+.. _port-already-in-use:
+
+The server fails to start: "Address already in use" or "Port 5600 is in use"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+This error usually means an ActivityWatch instance is already running — for example from a previous session that was not shut down cleanly, or because ActivityWatch launched automatically at login while you were starting it manually.
+
+**Check if ActivityWatch is already running:**
+
+Open ``http://localhost:5600`` in your browser. If the ActivityWatch web interface loads, the server is already running and you can use it as-is. You can also close the duplicate launch.
+
+**If the web interface does not load**, another program has taken port 5600.
+Find it with the appropriate command for your operating system:
+
+* **Linux:** ``ss -ltnp | grep :5600`` or ``lsof -i :5600``
+* **macOS:** ``lsof -i :5600``
+* **Windows (Command Prompt):** ``netstat -ano | findstr :5600``
+
+Once you identify the process, stop it and start ActivityWatch again.
+
+.. note::
+   As of aw-server-rust 0.14, the server detects when another ActivityWatch
+   instance is already listening on the port and prints a clearer message
+   instead of a generic ``Address already in use`` error.
+
+.. _recovering-a-corrupted-database:
+
+The server fails to start: "database disk image is malformed"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The SQLite database was damaged, usually by a crash or power loss mid-write. You can usually rebuild it with the ``sqlite3`` command-line tool:
+
+1. Quit ActivityWatch completely (including the tray icon), so nothing writes to the database.
+2. Open the :ref:`data directory <data-directory>` and back up ``sqlite.db`` together with any ``sqlite.db-wal`` and ``sqlite.db-shm`` files next to it.
+3. Note the schema version of the original database::
+
+       sqlite3 sqlite.db 'PRAGMA user_version;'
+
+4. Reclaim anything still sitting in the write-ahead log, then rebuild into a new file::
+
+       sqlite3 sqlite.db 'PRAGMA wal_checkpoint(TRUNCATE);'
+       sqlite3 sqlite.db .recover | sqlite3 restored.db
+
+   ``.recover`` reads only the main database file and does not apply uncheckpointed frames from ``sqlite.db-wal``. Without the checkpoint, heartbeats committed just before the crash but never checkpointed would be silently dropped. If the checkpoint itself errors because the file is malformed, those WAL-only events cannot be recovered; the rest of the file still can.
+
+   ``.recover`` salvages more from a badly damaged file than ``.dump``. Some ``sqlite3`` builds lack it and print ``no such table: sqlite_dbpage``; in that case delete ``restored.db`` and use ``sqlite3 sqlite.db .dump | sqlite3 restored.db`` instead.
+
+5. ``.dump`` does not copy the schema version. Check it on the new file with ``sqlite3 restored.db 'PRAGMA user_version;'``, and if it prints ``0``, set it to the number from step 3::
+
+       sqlite3 restored.db 'PRAGMA user_version = N;'
+
+   Without this, aw-server-rust releases before the fix in `aw-server-rust#776 <https://github.com/ActivityWatch/aw-server-rust/pull/776>`_ re-run every migration on startup and crash with a duplicate-column error. Newer releases infer the version and log a warning, but setting it is harmless.
+
+6. Move the damaged ``sqlite.db`` (and its ``-wal``/``-shm`` files) out of the way, rename ``restored.db`` to ``sqlite.db``, and start ActivityWatch again.
+
+Events that sat on damaged pages are lost; everything else comes back. Background and reports: `aw-server#89 <https://github.com/ActivityWatch/aw-server/issues/89>`_.
+
 ..
     What happens when my computer is off or asleep?
-    -----------------------------------------------
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     If your computer is off or asleep, watchers will usually record nothing. i.e. one events ending (:code:`timestamp + duration`) will not match up with the following event's beginning (:code:`timestamp`).
 
 Some events have 0 duration. What does this mean?
--------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 `Watchers` most commonly use a polling method called `heartbeats` in order to store information on the server.
 Heartbeats are received regularly with some data, and when two consecutive heartbeats have identical data, they get merged and the duration of the new one becomes the time difference between the previous two.

@@ -1,3 +1,8 @@
+:og:description: Documentation for ActivityWatch, the free and open source automated time-tracker: installation, configuration, watchers, syncing, the REST API and more.
+
+.. meta::
+   :description: Documentation for ActivityWatch, the free and open source automated time-tracker: installation, configuration, watchers, syncing, the REST API and more.
+
 .. image:: ../media/banners/banner.png
 
 .. include:: badges.rst
@@ -22,13 +27,12 @@ Table of contents
    features
    watchers
    faq
-   history
+   syncing
    migrating
    running-on-gnome
    remote-server
    updating
    uninstalling
-
 
 .. _dev-docs:
 .. toctree::
@@ -40,17 +44,28 @@ Table of contents
    architecture
    buckets-and-events
    examples
-   examples/querying-data
-   examples/writing-watchers
-   examples/extending
    api
    security
-   privacy
    server-compare
    development
    forking
-   changelog
 
+.. _research-docs:
+.. toctree::
+   :maxdepth: 2
+   :caption: Research
+
+   research/index
+
+.. _meta-docs:
+.. toctree::
+   :maxdepth: 3
+   :caption: Meta
+
+   privacy
+   citing
+   history
+   changelog
 
 Indices and tables
 ------------------
@@ -58,4 +73,3 @@ Indices and tables
 * :ref:`genindex`
 * :ref:`modindex`
 * :ref:`search`
-
