@@ -107,4 +107,4 @@ Events you recorded with ``sqlite`` in v0.12.1 or older are still in ``sqlite.v1
 
        sqlite3 -bail peewee-sqlite.v2.db ".read merge.sql"
 
-Events that are already in your current history are skipped, so running it twice does no harm. The events in ``sqlite.v1.db`` stay where they are.
+Events that are already in your current history are skipped, so running it twice does no harm. If both databases hold an event at the same time in the same bucket, the one already in your history is kept, and the old one is left out rather than added as an overlapping copy. The events in ``sqlite.v1.db`` stay where they are.
