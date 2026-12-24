@@ -45,7 +45,7 @@ How to stop it depends on how you started it:
 
    .. group-tab:: Windows
 
-      Right-click the ActivityWatch tray icon and choose **Quit**. If the tray icon is not visible, open **Task Manager** (``Ctrl+Shift+Esc``), find the ``aw-qt`` and ``aw-server`` processes, and **End task** each of them before replacing the files.
+      Right-click the ActivityWatch tray icon and choose **Quit**. If the tray icon is not visible, open **Task Manager** (``Ctrl+Shift+Esc``), find the ``aw-qt``, ``aw-server`` and ``aw-watcher-...`` processes, and **End task** each of them before replacing the files.
 
 After the update, just start ``aw-qt`` or ``aw-tauri`` (or your usual autostart entry) again — your existing data and buckets are picked up automatically because they live in the standard user data directory (see :doc:`directories`).
 

@@ -57,8 +57,8 @@ Feature comparison
      - ✅
      - ✅ (recommended for large amounts of synced data)
    * - Optional API key authentication
-     - ✅ (since v0.14.1, ``api_key`` under ``[server.auth]``)
-     - ✅ (``api_key`` under ``[auth]``)
+     - ✅ since v0.14.1, but the watchers need :ref:`the key in a second file <API authentication>`
+     - ✅
    * - :ref:`Privacy filters <privacy-filters>` from the settings page
      - ❌ (saved, but not applied)
      - ✅

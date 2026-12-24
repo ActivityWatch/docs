@@ -3,7 +3,7 @@ Writing your first watcher in Python
 
 Writing watchers for ActivityWatch is pretty easy, all you need is the :code:`aw-client` library: :code:`pip install aw-client`.
 
-.. note:: These examples run the client in *testing* mode, which means that it will try to connect to an aw-server in testing mode on the port 5666 instead of the normal 5600. Start one with ``aw-server --testing`` (in the ``aw-server`` folder of your ActivityWatch installation). It keeps its data apart from your normal one.
+.. note:: These examples run the client in *testing* mode, which means that it will try to connect to an aw-server in testing mode on the port 5666 instead of the normal 5600. Start one from the ``aw-server`` folder of your ActivityWatch installation with ``./aw-server --testing`` (``.\aw-server.exe --testing`` on Windows). It keeps its data apart from your normal one.
 
 Minimal client
 --------------
