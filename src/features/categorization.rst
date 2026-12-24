@@ -51,7 +51,7 @@ Examples:
 
   - If you want a category without a rule, use the 'No rule' rule type instead.
 
-The regex engine used by ActivityWatch is the one from the Python programming language (of if you use aw-server-rust, the engine provided by the ``regex`` crate).
+The regex engine used by ActivityWatch is the one from the Python programming language (or if you use aw-server-rust, the engine provided by the ``regex`` crate).
 
 No rule
 *******
@@ -81,3 +81,14 @@ Examples:
 - A shallow override with Priority ``25`` beats an unprioritized child (20).
 
 The editor accepts a blank default or a non-negative integer. Negative priorities are understood by the categorization engine but are not offered in the editor, and older servers fail to parse them (see :issue:`1539`).
+
+.. _productivity-score:
+
+Productivity score
+------------------
+
+Each category can have a score, which shows how productive a day was. The score of a period is the number of hours in each category times the score of that category, added up. Positive scores are for what you want to do more of, negative ones for distractions.
+
+To set a score, edit the category under **Settings → Categorization**, turn off **Inherit parent score** and enter a number. Subcategories use the score of their parent unless they have their own. Of the default categories, only "Work" has a score (+10).
+
+To see the score, open **Activity**, click **Edit view** at the bottom and then **Add visualization**. Choose **Score** from the gear menu of the new box, and click **Save**.

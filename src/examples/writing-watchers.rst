@@ -1,9 +1,9 @@
 Writing your first watcher in Python
 ====================================
 
-Writing watchers for ActivityWatch is pretty easy, all you need is the :code:`aw-client` library.
+Writing watchers for ActivityWatch is pretty easy, all you need is the :code:`aw-client` library: :code:`pip install aw-client`.
 
-.. note:: These examples run the client in *testing* mode, which means that it will try to connect to an aw-server in testing mode on the port 5666 instead of the normal 5600.
+.. note:: These examples run the client in *testing* mode, which means that it will try to connect to an aw-server in testing mode on the port 5666 instead of the normal 5600. Start one with ``aw-server --testing`` (in the ``aw-server`` folder of your ActivityWatch installation). It keeps its data apart from your normal one.
 
 Minimal client
 --------------
@@ -37,7 +37,7 @@ This example will describe how to:
 Writing your first watcher in Rust
 ==================================
 
-To get started with writing watchers in Rust, you need to add the ``aw-client-rust`` and ``aw-model`` crates to your ``Cargo.toml`` file.
+To get started with writing watchers in Rust, you need to add the ``aw-client-rust`` and ``aw-models`` crates to your ``Cargo.toml`` file.
 The most up-to-date versions depend directly on :gh-aw:`aw-server-rust`.
 
 .. literalinclude:: Cargo.toml

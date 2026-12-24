@@ -22,14 +22,19 @@ How to stop it depends on how you started it:
 
       Right-click the ActivityWatch tray icon and choose **Quit** (on macOS the tray lives in the menu bar). This stops ``aw-qt`` and the ``aw-server`` it launched.
 
+   .. group-tab:: aw-tauri
+
+      Click the ActivityWatch tray icon and choose **Quit ActivityWatch**. The server is part of ``aw-tauri``, so this stops it too. If the tray icon is missing, stop the ``aw-tauri`` process: ``pkill aw-tauri`` on Linux, ``killall aw-tauri`` on macOS, or the Task Manager on Windows.
+
    .. group-tab:: Linux
 
       From a terminal::
 
           pkill -f aw-qt
           pkill -f aw-server
+          pkill -f 'aw-watcher|aw-awatcher'
 
-      Both should exit within a second or two; ``pgrep -f aw-server`` returning nothing confirms the server is stopped.
+      They should exit within a second or two; ``pgrep -f 'aw-qt|aw-server|aw-watcher|aw-awatcher'`` returning nothing confirms that everything is stopped.
 
    .. group-tab:: macOS
 
@@ -42,7 +47,7 @@ How to stop it depends on how you started it:
 
       Right-click the ActivityWatch tray icon and choose **Quit**. If the tray icon is not visible, open **Task Manager** (``Ctrl+Shift+Esc``), find the ``aw-qt`` and ``aw-server`` processes, and **End task** each of them before replacing the files.
 
-After the update, just start ``aw-qt`` (or your usual autostart entry) again — your existing data and buckets are picked up automatically because they live in the standard user data directory (see :doc:`directories`).
+After the update, just start ``aw-qt`` or ``aw-tauri`` (or your usual autostart entry) again — your existing data and buckets are picked up automatically because they live in the standard user data directory (see :doc:`directories`).
 
 macOS
 -----

@@ -25,8 +25,7 @@ Known differences
 The remaining differences are tracked as known failures in the suite, each with its measured cause:
 
 - **Timestamp precision.** aw-server stores timestamps at millisecond resolution, aw-server-rust at nanosecond resolution. This is by design and only affects sub-millisecond values.
-- **Output shape of a few transforms.** ``merge_events_by_keys``, ``split_url_events`` and ``tag`` return differently shaped event data. For example, aw-server drops non-key fields from merged events, so web UI lists that color rows by category (such as top window titles) show default colors on aw-server. Durations and totals are not affected. aw-server is being changed to match aw-server-rust (`aw-core#173 <https://github.com/ActivityWatch/aw-core/pull/173>`_, `activitywatch#1466 <https://github.com/ActivityWatch/activitywatch/issues/1466>`_).
-- ``chunk_events_by_key`` is deprecated in both servers.
+- **Output shape of** ``chunk_events_by_key``. It returns differently shaped event data, and is deprecated in both servers. (Before v0.14.1 this also affected ``merge_events_by_keys``, ``split_url_events`` and ``tag``, see `activitywatch#1466 <https://github.com/ActivityWatch/activitywatch/issues/1466>`_.)
 
 If you find another difference, please `report it <https://github.com/ActivityWatch/activitywatch/issues>`_.
 
@@ -58,7 +57,10 @@ Feature comparison
      - ✅
      - ✅ (recommended for large amounts of synced data)
    * - Optional API key authentication
-     - ❌
+     - ✅ (since v0.14.1, ``api_key`` under ``[server.auth]``)
+     - ✅ (``api_key`` under ``[auth]``)
+   * - :ref:`Privacy filters <privacy-filters>` from the settings page
+     - ❌ (saved, but not applied)
      - ✅
    * - Database encryption (SQLCipher, opt-in build feature, not in release builds)
      - ❌
@@ -87,8 +89,6 @@ Both servers are fast enough for everyday use. On large, multi-year databases aw
    * - aw-server-rust
      - 32 s
      - 0.2 s
-
-aw-server-rust doesn't yet cache All-time views on databases this large (`aw-server-rust#784 <https://github.com/ActivityWatch/aw-server-rust/issues/784>`_).
 
 Switching servers
 -----------------
