@@ -17,7 +17,7 @@ These settings go under the ``[server]`` section of ``aw-server/aw-server.toml``
 
 - ``host`` Address to bind the server to. The default is ``localhost``. Binding to any other address exposes the server to the network, see :doc:`remote-server`.
 - ``port`` Port number to start the server on.
-- ``storage`` Type of storage for holding buckets and events. Supported types are ``peewee`` (the default), ``sqlite``, or ``memory`` (useful in testing).
+- ``storage`` Type of storage for holding buckets and events. Supported types are ``peewee`` (the default) and ``memory`` (nothing is saved, useful in testing). If you have it set to ``sqlite``, see :ref:`removed-sqlite-storage`.
 - ``cors_origins`` Comma-separated list of allowed origins for CORS (Cross-Origin Resource Sharing). Useful in testing and development to let other origins access the ActivityWatch API, such as aw-webui in development mode on port 27180.
 - ``query_cache`` Whether to cache query results for finished past periods in memory. The default is ``true``.
 - ``custom_static`` A table under ``[server.custom_static]`` mapping watcher names to directories containing their :ref:`custom visualizations <custom-visualizations>`.
