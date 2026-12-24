@@ -23,7 +23,7 @@ Other settings, such as the start of the day, are in neither file. Set them agai
 The old days are listed under the name of the old computer. In the **Activity** view, click the name next to **Host** and choose **All devices** to see old and new days together.
 
 .. note::
-   If both computers have the same name, the classic app refuses the first file because a bucket "already exists". Delete the new computer's buckets under **Data** first, then import. The Tauri app adds the old events to its own.
+   If both computers have the same name, the classic app refuses the first file because a bucket "already exists". Delete the new computer's buckets under **Data** first, then import. This removes what the new computer has recorded so far. The Tauri app adds the old events to its own.
 
 With only the files of the old computer
 ---------------------------------------
