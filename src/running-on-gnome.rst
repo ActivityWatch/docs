@@ -5,7 +5,7 @@ The ``aw-qt`` tray icon works on GNOME if you install the `AppIndicator and KSta
 
 As an alternative for users of GNOME 3 and other desktop environments that don't support app trays, or simply to avoid depending on Qt, you can place two simple workaround scripts in your ActivityWatch install folder.
 
-GNOME runs Wayland by default, and ``aw-watcher-afk`` and ``aw-watcher-window`` only work on X11 (on Wayland they record ``unknown`` windows). The scripts below therefore start ``aw-awatcher`` instead, a single watcher for both X11 and Wayland. The Tauri packages bundle it (it is ``aw-awatcher`` in ``/usr/lib/aw-tauri/modules`` after installing the ``.deb``; with the AppImage it is inside the image, and ``aw-tauri`` starts it for you, so you do not need these scripts). With the classic build, download ``aw-awatcher`` from the `awatcher releases <https://github.com/2e3s/awatcher/releases>`_ into the install folder.
+GNOME runs Wayland by default, and ``aw-watcher-afk`` and ``aw-watcher-window`` only work on X11 (on Wayland they record ``unknown`` windows). The scripts below therefore start ``aw-awatcher`` instead, a single watcher for both X11 and Wayland. Since v0.14.2 it is included in the Linux packages: it sits next to ``aw-qt`` in the classic install folder, and the Tauri packages bundle it (with the Tauri AppImage or ``.deb``, ``aw-tauri`` starts it for you and you do not need these scripts).
 
 :code:`start.sh`:
 ::
