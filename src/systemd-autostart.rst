@@ -33,12 +33,21 @@ The default AFK and window watchers support X11. Create
    # aw-server-rust sends READY=1 via sd_notify, so Type=notify is correct:
    # the unit becomes active only once the HTTP server is actually listening.
    Type=notify
+   # The first start can copy the old history first (see below); systemd's
+   # default 90 s start timeout would kill it halfway.
+   TimeoutStartSec=infinity
    ExecStart=%h/.local/opt/activitywatch/aw-server-rust/aw-server-rust
    Restart=on-failure
    RestartSec=5
 
    [Install]
    WantedBy=graphical-session.target
+
+On its first start, ``aw-server-rust`` copies the history of the older Python
+server (``aw-server``) into its own database, once. With years of data this can
+take minutes, and the server reports itself ready only afterwards. If you go
+back to the Python server for a while, the events it records there are not
+copied again on their own: ``aw-server-rust --import-legacy`` repeats the copy.
 
 Create ``~/.config/systemd/user/activitywatch-afk.service``:
 
@@ -92,27 +101,25 @@ The watchers need ``DISPLAY`` (and usually ``XAUTHORITY``) in the user manager's
 environment. If they keep restarting, run the environment check described in the
 GNOME/Wayland section below; it applies to X11 as well.
 
-GNOME/Wayland: awatcher bundle
-================================
+GNOME/Wayland: aw-awatcher
+==========================
 
 The default Linux watchers require X11. On GNOME/Wayland, install the
 `Focused Window D-Bus extension <https://extensions.gnome.org/extension/5592/focused-window-d-bus/>`_
-and the bundled `awatcher <https://github.com/2e3s/awatcher/releases>`_ package.
-The bundle supplies its own Rust server and replaces both default watchers, so
-do not start the three X11 services above.
+and use ``aw-awatcher`` from the ActivityWatch folder. It replaces both default
+watchers and reports to the same server, so keep
+``activitywatch-server.service`` from above and do not start the AFK and window
+services.
 
-The current bundle installs the executable as ``awatcher``. Older releases may
-call it ``awatcher-bundle``; check with ``command -v awatcher || command -v
-awatcher-bundle`` and adjust ``ExecStart`` if needed.
-
-Create ``~/.config/systemd/user/activitywatch-wayland.service``:
+Create ``~/.config/systemd/user/activitywatch-awatcher.service``:
 
 .. code-block:: ini
 
    [Unit]
-   Description=ActivityWatch for GNOME/Wayland (awatcher bundle)
+   Description=ActivityWatch window and AFK watcher for GNOME/Wayland
    Documentation=https://docs.activitywatch.net/
-   After=graphical-session.target
+   Requires=activitywatch-server.service
+   After=graphical-session.target activitywatch-server.service
    PartOf=graphical-session.target
    StartLimitIntervalSec=300
    StartLimitBurst=5
@@ -123,7 +130,7 @@ Create ``~/.config/systemd/user/activitywatch-wayland.service``:
    # exec the watcher. The wait lives in ExecStart, not ExecStartPre: a failed
    # ExecStartPre leaves the unit failed and is NOT retried by Restart=, while
    # a main-process failure is.
-   ExecStart=/bin/sh -c 'i=0; while [ $$i -lt 30 ]; do /usr/bin/busctl --user introspect org.gnome.Shell /org/gnome/shell/extensions/FocusedWindow org.gnome.shell.extensions.FocusedWindow >/dev/null 2>&1 && break; i=$$((i + 1)); sleep 1; done; exec /usr/bin/awatcher -vv --no-tray'
+   ExecStart=/bin/sh -c 'i=0; while [ $$i -lt 30 ]; do /usr/bin/busctl --user introspect org.gnome.Shell /org/gnome/shell/extensions/FocusedWindow org.gnome.shell.extensions.FocusedWindow >/dev/null 2>&1 && break; i=$$((i + 1)); sleep 1; done; exec %h/.local/opt/activitywatch/aw-awatcher'
    Restart=on-failure
    RestartSec=10
 
@@ -143,9 +150,9 @@ service::
 
 Then validate and start the service::
 
-   systemd-analyze --user verify ~/.config/systemd/user/activitywatch-wayland.service
+   systemd-analyze --user verify ~/.config/systemd/user/activitywatch-server.service ~/.config/systemd/user/activitywatch-awatcher.service
    systemctl --user daemon-reload
-   systemctl --user enable --now activitywatch-wayland.service
+   systemctl --user enable --now activitywatch-server.service activitywatch-awatcher.service
 
 Verify and troubleshoot
 ========================
@@ -165,4 +172,4 @@ To test the X11 services without touching your normal database or server, add
 Stop and disable a setup with::
 
    systemctl --user disable --now activitywatch-server.service activitywatch-afk.service activitywatch-window.service
-   systemctl --user disable --now activitywatch-wayland.service
+   systemctl --user disable --now activitywatch-server.service activitywatch-awatcher.service
