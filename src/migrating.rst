@@ -32,6 +32,8 @@ On aw-server-rust startup, if no database already exists, it will automatically 
 
 The automatic import only runs when the aw-server-rust database is first created. If you've ran aw-server-rust before (for example, tried it and switched back to aw-server-python), the import will not run again, and data recorded by aw-server-python since then will be missing from aw-server-rust. The server log says so on startup ("Datastore was already initialized, skipping legacy import").
 
+The same happens if the first import is cut off, for example by a shutdown, a crash or a full disk. As of v0.14.5 the next start does not try again, and the web UI shows an empty or incomplete history without saying why. Your old database is not changed, so free up disk space if needed and run the import by hand (see `Running the import manually`_). This applies to the Tauri app too: it has no ``--import-legacy`` option of its own, but it uses the same database, so quit it and run ``aw-server-rust --import-legacy`` from the classic download.
+
 Settings and categories are not imported
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -74,7 +76,19 @@ On v0.14.0 and older, which lack ``--import-legacy``, you can retrigger the impo
 Another option for migrating is to use the "Export all"/"Import all" buttons under the "Raw data" menu in the web UI. This should work with all datastores in aw-server-python.
 
 .. note::
-    Importing an aw-server-rust export into aw-server-python is untested and might break in unexpected ways, potentially leading to data loss.
+    To import an aw-server-rust export into aw-server-python, see `Going back to aw-server-python`_.
+
+Going back to aw-server-python
+------------------------------
+
+aw-server-python does not read the aw-server-rust database. After switching back you see your history up to the switch, and nothing recorded with aw-server-rust.
+
+To take the newer data with you, use "Export all buckets as JSON" while aw-server-rust is running, and "Import buckets" in aw-server-python. As of v0.14.5, aw-server-python refuses the whole file if any bucket in it already exists. To import it anyway:
+
+1. Keep the exported file, and copy the ``aw-server`` folder of the data :doc:`directories` somewhere safe.
+2. Check that the export is complete: it has every bucket you want to keep, including your history from before the switch.
+3. In aw-server-python, delete the buckets that are also in the export.
+4. Import the file.
 
 
 Database schema migrations
