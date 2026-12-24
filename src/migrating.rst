@@ -89,10 +89,11 @@ aw-server-python does not read the aw-server-rust database. After switching back
 
 To take the newer data with you, use "Export all buckets as JSON" while aw-server-rust is running, and "Import buckets" in aw-server-python. As of v0.14.5, aw-server-python refuses the whole file if any bucket in it already exists. To import it anyway:
 
-1. Keep the exported file, and copy the ``aw-server`` folder of the data :doc:`directories` somewhere safe.
-2. Check that the export is complete: it has every bucket you want to keep, including your history from before the switch.
-3. In aw-server-python, delete the buckets that are also in the export.
-4. Import the file.
+1. If you used aw-server-python again after an earlier try of aw-server-rust, first stop aw-server-rust, run ``aw-server-rust --import-legacy`` once (see `Running the import manually`_), start it and export again. Otherwise what aw-server-python recorded in between is missing from the export, and step 4 deletes its only copy.
+2. Keep the exported file, and copy the ``aw-server`` folder of the data :doc:`directories` somewhere safe.
+3. Check that the export is complete: it has every bucket you want to keep, including your history from before the switch.
+4. In aw-server-python, delete the buckets that are also in the export.
+5. Import the file.
 
 
 Database schema migrations
