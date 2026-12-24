@@ -33,20 +33,21 @@ Watches properties of the active browser tab like title, URL, audible and incogn
 Editor watchers
 ---------------
 
-Watches the actively edited file and associated metadata like path, language, and project name (folder name of git root)
+Watches the actively edited file and associated metadata like path, language, and project name (folder name of git root).
 
-- :gh-aw:`aw-watcher-vim` - vim extension, by :gh-user:`johan-bjareholt` and :gh-user:`ahnlabb`.
+We maintain the watchers for Vim and VS Code. The others are made and maintained by their authors.
+
+- :gh-aw:`aw-watcher-vim` - Vim and Neovim extension, by :gh-user:`johan-bjareholt` and :gh-user:`ahnlabb`.
 - :gh-aw:`aw-watcher-vscode` - Visual Studio Code extension, by :gh-user:`Otto-AA`.
 - :gh:`pauldub/activity-watch-mode` - emacs mode forked from wakatime-mode, by :gh-user:`pauldub`.
 - :gh:`OlivierMary/aw-watcher-jetbrains` - For all JetBrains editors IDEA/Goland/Android Studio/PyCharm/WebStorm/DataGrip/RubyMine/... `See compatibility/Download <https://plugins.jetbrains.com/plugin/11361-activity-watcher>`_, by :gh-user:`OlivierMary`.
 - :gh:`LaggAt/ActivityWatchVS` - Visual Studio extension, by :gh-user:`LaggAt`
-- :gh:`pascalwhoop/aw-idea` - (WIP) JetBrains IntelliJ IDEA/PyCharm/WebStorm/etc extension forked from wakatime, by :gh-user:`pascalwhoop`
 - :gh:`kostasdizas/aw-watcher-sublime` - Sublime Text 3, by :gh-user:`kostasdizas`, and others
-- :gh:`NicoWeio/aw-watcher-atom` - Atom, by :gh-user:`NicoWeio`
+- :gh:`NicoWeio/aw-watcher-atom` - Atom, by :gh-user:`NicoWeio`. No longer maintained, since Atom itself was discontinued in 2022.
 - :gh:`pytlus93/aw-watcher-netbeans` - NetBeans 18, by :gh-user:`pytlus93`.
 - :gh:`pytlus93/aw-watcher-notepadpp` - Notepad++ plugin for Windows, by :gh-user:`pytlus93`.
 - :gh:`pytlus93/aw-watcher-plsql-developer` - PL/SQL Developer plugin for Windows, by :gh-user:`pytlus93`.
-- :gh:`LordGrimmauld/aw-watcher-obsidian` - Obsidian.md extension, by :gh-user:`LordGrimmauld`
+- :gh:`GrimmTheShrimp/aw-watcher-obsidian` - Obsidian.md extension, in Obsidian's community plugins, by :gh-user:`GrimmTheShrimp`. Last updated in 2023.
 - :gh:`lowitea/aw-watcher.nvim` - neovim extension, by :gh-user:`lowitea`.
 - :gh:`sachk/aw-watcher-zed` - Zed extension, by :gh-user:`sachk`.
 
