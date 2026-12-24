@@ -130,6 +130,7 @@ Limitations
 - **Setup is manual.** You set up the file syncing tool yourself, and sync is not started by default.
 - **Speed.** Both servers work with sync. If the web interface gets slow with the history of several computers, ``aw-server-rust`` copes better with it, see :doc:`migrating`.
 - **Settings are not synced**, only activity data.
+- **Give every computer its own name.** Two computers with the same name (two fresh installs both called ``fedora``) sync, but the web interface shows only one of them in Activity, and there is no "All devices" view. The other one is visible only on the Data page.
 - **Computer names without Latin letters or digits** don't work yet: the other devices can't import such a computer.
 - **Deletions are not synced.** Edits made on the device that recorded an event are synced (within 7 days).
 - **Synced buckets are best treated as read-only.** Local edits to ``-synced-from-`` buckets can be overwritten by later sync passes.
