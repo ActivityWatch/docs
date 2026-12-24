@@ -32,6 +32,22 @@ On aw-server-rust startup, if no database already exists, it will automatically 
 
 The automatic import only runs when the aw-server-rust database is first created. If you've ran aw-server-rust before (for example, tried it and switched back to aw-server-python), the import will not run again, and data recorded by aw-server-python since then will be missing from aw-server-rust. The server log says so on startup ("Datastore was already initialized, skipping legacy import").
 
+Settings and categories are not imported
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+As of v0.14.5 the import only carries over buckets and events. The settings of the web UI, which include your categories (the ``classes`` setting), the start of day and week, and the landing page, are not imported: aw-server-rust starts with the defaults. The server log does not mention this.
+
+To take them along, export your categories first (in the web UI under Settings, "Categorization": Export, then Import on the new server), or copy all settings over with the commands below while the new server is running. The old settings are kept in ``settings.json`` in the ``aw-server`` folder of the config :doc:`directories`; this example is for Linux and needs ``jq`` and ``curl``:
+
+.. code-block:: sh
+
+    f=~/.config/activitywatch/aw-server/settings.json
+    for key in $(jq -r 'keys[]' "$f"); do
+      jq -c --arg k "$key" '.[$k]' "$f" |
+        curl -s -X POST -H 'Content-Type: application/json' --data-binary @- \
+          "http://localhost:5600/api/0/settings/$key"
+    done
+
 Running the import manually
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
