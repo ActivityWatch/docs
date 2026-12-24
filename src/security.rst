@@ -124,7 +124,7 @@ defense in depth alongside `API authentication`_. The approach was contributed i
 :issue:`1199`.
 
 You need the ``nft`` command (usually the ``nftables`` package; check with
-``command -v nft`` and install it with your distribution's package manager if
+``sudo nft --version`` and install it with your distribution's package manager if
 it is missing) and a directory for the rule file. Create the directory with
 ``sudo mkdir -p /etc/nftables.d``; some distributions do not ship it.
 
@@ -133,28 +133,33 @@ Find the UID of the account that should keep access with ``id -u USERNAME``
 
 .. code-block:: text
 
-    # Declare, then delete, so reloading the file never duplicates the rule.
+    # Declare, then delete, so reloading the file never duplicates the rules.
     table inet activitywatch_uid
     delete table inet activitywatch_uid
 
     table inet activitywatch_uid {
         chain output {
             type filter hook output priority 0; policy accept;
+            oifname "lo" ip6 daddr ::1 tcp dport 5600 counter reject with tcp reset
             oifname "lo" tcp dport 5600 meta skuid != 1000 counter reject with tcp reset
         }
     }
 
-An ``inet`` table covers both ``127.0.0.1`` and ``::1``. The file creates and
-deletes only its own table and never runs ``flush ruleset``, so rules managed by
+The first rule refuses ``[::1]:5600`` for everyone. The server listens only on
+``127.0.0.1`` by default, so another user could otherwise claim that port on
+``::1`` even while your server runs, and ``http://localhost:5600`` often tries
+``::1`` first. Leave this rule out if you made your server listen on ``::1``. The
+second rule refuses every other user. The file creates and deletes only its own
+table and never runs ``flush ruleset``, so rules managed by
 UFW or firewalld are left alone. Check the file's syntax without loading it with
 ``sudo nft -c -f /etc/nftables.d/activitywatch-uid.nft``.
 
-The rule only matches loopback traffic. It assumes the server is bound to
-loopback (the default); if you expose the server on another interface, the rule
-does not restrict remote clients.
+The rules only match loopback traffic. They assume the server is bound to
+loopback (the default); if you expose the server on another interface, they
+do not restrict remote clients.
 
 To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.service``.
-If ``command -v nft`` reports a path other than ``/usr/sbin/nft``, use that path
+If ``sudo sh -c 'command -v nft'`` reports a path other than ``/usr/sbin/nft``, use that path
 in both ``ExecStart`` and ``ExecStop`` below:
 
 .. code-block:: ini
@@ -173,17 +178,18 @@ in both ``ExecStart`` and ``ExecStop`` below:
     [Install]
     WantedBy=multi-user.target
 
+Then run ``sudo systemctl daemon-reload`` and
+``sudo systemctl enable --now activitywatch-uid-firewall.service``.
+
 Ordering it after the firewall services means a boot-time ``flush ruleset`` runs
 before the table is created, not after. Ordering it before
 ``systemd-user-sessions.service`` and the display manager puts the load attempt
 before normal console, SSH, and graphical logins. This is ordering, not a
 fail-closed dependency: a failed load does not block login, and custom services
 or lingering user services can start independently. If ActivityWatch starts
-from such a service, order that service after this unit too. Verify that the
-rule loaded successfully after boot. Then run ``sudo systemctl daemon-reload`` and
-``sudo systemctl enable --now activitywatch-uid-firewall.service``.
+from such a service, order that service after this unit too.
 
-To verify, check that the rule is loaded with
+To verify, now and again after a reboot, check that the rules are loaded with
 ``sudo nft list table inet activitywatch_uid``. Then compare the two accounts:
 
 .. code-block:: sh
@@ -194,7 +200,7 @@ To verify, check that the rule is loaded with
     # or "Connection reset by peer"
     sudo -u nobody curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
 
-The rule's counter in ``nft list table`` goes up with each refused connection.
+The second rule's counter in ``nft list table`` goes up with each refused connection.
 Also confirm that your watchers still write to your server after a reboot.
 
 If ActivityWatch is installed system-wide with an autostart entry (for example
@@ -211,8 +217,8 @@ the unit file and ``/etc/nftables.d/activitywatch-uid.nft``.
 
 Limitations:
 
-- **Port squatting.** The rule filters who can *connect*, not who can *listen*.
-  If another user starts a server on port 5600 before yours does, your watchers
+- **Port squatting.** The rules filter who can *connect*, not who can *listen*.
+  If another user starts a server on ``127.0.0.1:5600`` before yours does, your watchers
   are still allowed to connect and will send your data to *their* server. Check
   who owns the port with ``sudo ss -ltnp 'sport = :5600'``. API authentication
   does not prevent this either, since a squatting server can accept any key.
@@ -229,9 +235,9 @@ Limitations:
   re-applies it.
 - **Same-user processes.** Any process running under the allowed UID, including
   malware, keeps full access.
-- **Root.** Root is refused by the rule but can delete the table at any time.
-- **Port changes.** If you move the server off 5600, update the rule to match.
-- **Data at rest.** The rule protects the API only. Keep your home directory
+- **Root.** Root is refused by the rules but can delete the table at any time.
+- **Port changes.** If you move the server off 5600, update both rules to match.
+- **Data at rest.** The rules protect the API only. Keep your home directory
   private (for example ``chmod 700 ~``) so other users cannot read the database
   or config files directly.
 
