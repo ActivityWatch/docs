@@ -46,10 +46,11 @@ To take them along, export your categories first (in the web UI under Settings, 
 .. code-block:: sh
 
     f=~/.config/activitywatch/aw-server/settings.json
+    port=5600  # the port of the new server, if you changed it
     for key in $(jq -r 'keys[]' "$f"); do
       jq -c --arg k "$key" '.[$k]' "$f" |
         curl -sS --fail -X POST -H 'Content-Type: application/json' --data-binary @- \
-          "http://localhost:5600/api/0/settings/$key" ||
+          "http://localhost:$port/api/0/settings/$key" ||
         { echo "Stopped: could not copy the setting '$key'"; break; }
     done
 
