@@ -217,7 +217,7 @@ Limitations:
   does not prevent this either, since a squatting server can accept any key.
 - **Firewall reloads remove the table.** Other tools can rebuild the whole
   ruleset and silently delete this table. The stock ``/etc/nftables.conf`` on
-  Debian and Arch starts with ``flush ruleset``, so ``systemctl restart nftables``
+  Debian starts with ``flush ruleset``, so ``systemctl restart nftables``
   or ``nft -f /etc/nftables.conf`` removes it. The unit still reports
   ``active (exited)``, and every local user can reach port 5600 again until the
   next boot. After any firewall reload, re-run
