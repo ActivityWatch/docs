@@ -43,6 +43,20 @@ For sway, import ``WAYLAND_DISPLAY`` instead of ``DISPLAY XAUTHORITY``. Check
 the result after logging in again with
 ``systemctl --user is-active graphical-session.target``.
 
+Stop the target when the window manager exits. The systemd user manager can
+outlive your session (lingering is enabled, or another login such as SSH is
+open). The target would then stay active, the units would keep running against
+a display that is gone, and the next ``start wm-session.target`` at login would
+do nothing. If you start the window manager from ``.xinitrc``, do not ``exec``
+it; run it and then stop the target::
+
+   i3
+   systemctl --user stop wm-session.target
+
+With a display manager, run the same ``systemctl --user stop wm-session.target``
+from the exit binding of your window manager config, ahead of the exit command
+(for i3, ``bindsym $mod+Shift+e exec "systemctl --user stop wm-session.target; i3-msg exit"``).
+
 X11: server and default watchers
 ================================
 
