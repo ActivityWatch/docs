@@ -17,6 +17,32 @@ installed it elsewhere. Create the unit directory with::
 
    mkdir -p ~/.config/systemd/user
 
+Window managers without a systemd session
+=========================================
+
+The units below start with ``graphical-session.target``. GNOME, KDE and other
+desktops with systemd integration start that target at login. A window manager
+started without it (plain i3, sway, bspwm and similar from ``.xinitrc`` or a
+display manager) never activates the target. The services then run after
+``enable --now`` but do not start at the next login, and nothing reports an
+error. ``graphical-session.target`` refuses a manual start, so add a small
+target that binds to it, ``~/.config/systemd/user/wm-session.target``::
+
+   [Unit]
+   Description=Window manager session
+   BindsTo=graphical-session.target
+   Wants=graphical-session-pre.target
+   After=graphical-session-pre.target
+
+Then start it from your window manager's startup file, after the display
+variables exist. For example, in the i3 config::
+
+   exec --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY && systemctl --user start wm-session.target
+
+For sway, import ``WAYLAND_DISPLAY`` instead of ``DISPLAY XAUTHORITY``. Check
+the result after logging in again with
+``systemctl --user is-active graphical-session.target``.
+
 X11: server and default watchers
 ================================
 
