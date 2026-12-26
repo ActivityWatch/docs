@@ -103,6 +103,8 @@ The one exception is the optional, separately installed `aw-import-screentime <h
 Apple has said that future macOS versions will only grant Full Disk Access with "very explicit user action", so expect an extra confirmation step there.
 You can revoke the permission again at any time in *System Settings → Privacy & Security → Full Disk Access*.
 
+.. _wayland:
+
 Why is the active window logged as "unknown" when using Wayland?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -117,6 +119,7 @@ Unfortunately, in Wayland compositors like Gnome's Mutter there is no way at all
 - Switch to using X11.
 - Try an alternative AFK and window :ref:`watcher <window-watchers>` which supports Wayland.
 - Try the experimental Tauri distribution (starting with ``v0.14``), which bundles `awatcher <https://github.com/2e3s/awatcher>`_ on Linux for Wayland support. See :doc:`getting-started`.
+- Use the classic Linux distribution from ``v0.14.2`` onwards. It bundles `awatcher <https://github.com/2e3s/awatcher>`_ as ``aw-awatcher``, and on a Wayland session ``aw-qt`` automatically starts it in place of ``aw-watcher-window`` and ``aw-watcher-afk``. Compositor support follows `awatcher's supported environments <https://github.com/2e3s/awatcher#supported-environments>`_: wlroots compositors such as Sway and Hyprland work out of the box, KDE uses a built-in KWin script, and GNOME needs the `Focused Window D-Bus <https://extensions.gnome.org/extension/5592/focused-window-d-bus/>`_ extension for active-window tracking.
 
 You can see the general status of the ability of `getting the active window in Wayland on StackOverflow <https://stackoverflow.com/questions/45465016/how-do-i-get-the-active-window-on-gnome-wayland>`_ or follow `the issue for ActivityWatch tracking the problem <https://github.com/ActivityWatch/activitywatch/issues/92>`_.
 
@@ -166,6 +169,38 @@ Once you identify the process, stop it and start ActivityWatch again.
    As of aw-server-rust 0.14, the server detects when another ActivityWatch
    instance is already listening on the port and prints a clearer message
    instead of a generic ``Address already in use`` error.
+
+.. _recovering-a-corrupted-database:
+
+The server fails to start: "database disk image is malformed"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The SQLite database was damaged, usually by a crash or power loss mid-write. You can usually rebuild it with the ``sqlite3`` command-line tool:
+
+1. Quit ActivityWatch completely (including the tray icon), so nothing writes to the database.
+2. Open the :ref:`data directory <data-directory>` and back up ``sqlite.db`` together with any ``sqlite.db-wal`` and ``sqlite.db-shm`` files next to it.
+3. Note the schema version of the original database::
+
+       sqlite3 sqlite.db 'PRAGMA user_version;'
+
+4. Reclaim anything still sitting in the write-ahead log, then rebuild into a new file::
+
+       sqlite3 sqlite.db 'PRAGMA wal_checkpoint(TRUNCATE);'
+       sqlite3 sqlite.db .recover | sqlite3 restored.db
+
+   ``.recover`` reads only the main database file and does not apply uncheckpointed frames from ``sqlite.db-wal``. Without the checkpoint, heartbeats committed just before the crash but never checkpointed would be silently dropped. If the checkpoint itself errors because the file is malformed, those WAL-only events cannot be recovered; the rest of the file still can.
+
+   ``.recover`` salvages more from a badly damaged file than ``.dump``. Some ``sqlite3`` builds lack it and print ``no such table: sqlite_dbpage``; in that case delete ``restored.db`` and use ``sqlite3 sqlite.db .dump | sqlite3 restored.db`` instead.
+
+5. ``.dump`` does not copy the schema version. Check it on the new file with ``sqlite3 restored.db 'PRAGMA user_version;'``, and if it prints ``0``, set it to the number from step 3::
+
+       sqlite3 restored.db 'PRAGMA user_version = N;'
+
+   Without this, aw-server-rust releases before the fix in `aw-server-rust#776 <https://github.com/ActivityWatch/aw-server-rust/pull/776>`_ re-run every migration on startup and crash with a duplicate-column error. Newer releases infer the version and log a warning, but setting it is harmless.
+
+6. Move the damaged ``sqlite.db`` (and its ``-wal``/``-shm`` files) out of the way, rename ``restored.db`` to ``sqlite.db``, and start ActivityWatch again.
+
+Events that sat on damaged pages are lost; everything else comes back. Background and reports: `aw-server#89 <https://github.com/ActivityWatch/aw-server/issues/89>`_.
 
 ..
     What happens when my computer is off or asleep?
