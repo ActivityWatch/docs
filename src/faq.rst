@@ -93,6 +93,26 @@ After saving the file, restart ActivityWatch or ``aw-watcher-afk`` for the chang
 If idle or locked-screen time is still counted as active time, first check that ``aw-watcher-afk`` is running and that the Timeline view shows an ``afk`` period while you are away.
 See :doc:`configuration` for the related ``aw-watcher-afk`` options.
 
+.. _less-time-than-worked:
+
+Why does ActivityWatch show less time than I spent at work?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Usually because of short pauses. The Activity page, including the Category Sunburst, leaves out the time you were away, and every stretch of more than 3 minutes without keyboard or mouse input counts as away, from its first second (see :ref:`how-does-aw-know-when-im-afk`). Reading on paper, a phone call or a talk with a colleague adds up over a day.
+
+To see how much time you were away:
+
+1. On the Activity page, open the **⋮** menu next to the periods, choose **exact times**, and enter when you started and finished.
+2. Note the **Time active**.
+3. Open **Filters** and untick **Exclude inactive time**. The **Time active** now includes the time you were away while the computer was on. The difference is your time away. Time when the computer was asleep or switched off is in neither number.
+
+To count short pauses as work, but not your lunch break:
+
+1. Open **Tools → Work Report**.
+2. Under **Categories**, add everything that should count. Only *Work* is selected at first, so add *Uncategorized* and the others if you want the whole day.
+3. Set **Break Time** to a length between your short pauses and your real breaks, for example 10 minutes. Pauses up to that length count as work, longer ones don't.
+4. Click **Calculate Work Time**. You get one line per day.
+
 .. _macos-permissions:
 
 What macOS permissions does ActivityWatch need?
