@@ -103,11 +103,11 @@ Delete
 
     DELETE /api/0/buckets/<bucket_id>
 
-Deletes the bucket **and all its events**. Older releases of the Python aw-server refused the
-request outside testing mode unless it carried ``?force=1``; aw-server-rust never required it.
-Both servers accept and ignore ``force=1``, so a client that must also support those older
-releases can keep sending it.
-Status codes: ``200``, ``404`` if the bucket does not exist.
+Deletes the bucket **and all its events**. The Python aw-server (the classic default, including v0.14.5)
+refuses the request with ``401`` outside testing mode unless it carries ``?force=1``;
+aw-server-rust never required it. Both servers accept ``force=1``, so a client that must
+work with either should always send it.
+Status codes: ``200``, ``404`` if the bucket does not exist, ``401`` on the Python server without ``force=1``.
 
 Events API
 ~~~~~~~~~~
@@ -256,4 +256,5 @@ Key-value storage for client settings (used by the web UI).
 
 ``GET`` of an unset key returns ``null``. ``POST`` takes any JSON value as the body and returns ``201`` on aw-server-rust
 (``200`` on the Python server), and ``400`` for invalid JSON.
-``DELETE`` exists only on aw-server-rust; on the Python server it returns ``405`` and a falsy ``POST`` value deletes the key instead.
+``DELETE`` exists only on aw-server-rust; on the Python server it returns ``405``, and posting ``null`` deletes the key.
+Other falsy values (``false``, ``0``, ``""``, ``[]``, ``{}``) are stored like any other value.

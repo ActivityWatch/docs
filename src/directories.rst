@@ -8,17 +8,17 @@ Each ActivityWatch component stores its data in a subdirectory named after itsel
 The paths below use ``aw-server-rust`` as an example component.
 
 .. note::
-    On Windows, Python components (``aw-server``, ``aw-qt``, ``aw-watcher-afk``, ``aw-watcher-window``, ...) use one extra ``activitywatch`` level, e.g. ``C:\Users\<USER>\AppData\Local\activitywatch\activitywatch\aw-server`` for data and ``...\Local\activitywatch\activitywatch\Logs\aw-watcher-window`` for logs. Rust components (``aw-server-rust``, ``aw-sync``) use the paths listed below; ``aw-tauri`` follows them for its own config and data from the release after ``v0.14.0`` (`aw-tauri#280 <https://github.com/ActivityWatch/aw-tauri/pull/280>`_).
+    On Windows, Python components (``aw-server``, ``aw-qt``, ``aw-watcher-afk``, ``aw-watcher-window``, ...) use one extra ``activitywatch`` level, e.g. ``C:\Users\<USER>\AppData\Local\activitywatch\activitywatch\aw-server`` for data and ``...\Local\activitywatch\activitywatch\Logs\aw-watcher-window`` for logs. Rust components (``aw-server-rust``, ``aw-sync``) use the paths listed below; ``aw-tauri`` follows them for its own config and data since ``v0.14.1`` (`aw-tauri#280 <https://github.com/ActivityWatch/aw-tauri/pull/280>`_).
 
 .. note::
-    ``v0.14.0`` on Windows mistakenly stored ``aw-server-rust`` data and config, and ``aw-sync`` config, under ``AppData\Roaming`` (``%APPDATA%``) instead of ``AppData\Local`` (``%LOCALAPPDATA%``). The release after ``v0.14.0`` fixes this and migrates automatically on startup:
+    ``v0.14.0`` on Windows mistakenly stored ``aw-server-rust`` data and config, and ``aw-sync`` config, under ``AppData\Roaming`` (``%APPDATA%``) instead of ``AppData\Local`` (``%LOCALAPPDATA%``). ``v0.14.1`` fixes this and migrates automatically on startup:
 
     - If ``AppData\Local\activitywatch\aw-server-rust`` has no database yet, the ``Roaming`` folder is copied there, verified, and the original kept as ``aw-server-rust.migrated-<date>``. Nothing is deleted or overwritten. If a Python ``aw-server`` database exists, ``aw-server-rust`` also runs the import of it that ``v0.14.0`` skipped, once.
     - If ``AppData\Local`` already has a database (you used ActivityWatch before ``v0.14.0``), it stays in use and the ``Roaming`` folder is left untouched, with a warning in the log. Events recorded while running ``v0.14.0`` are in that ``Roaming`` database and are not merged automatically.
     - If the copy cannot be completed safely, the ``Roaming`` folder keeps being used and the migration is retried on the next start.
 
 .. note::
-    These paths are pinned by tests on every platform: ``tests/test_dirs_pinned.py`` in aw-core (Python), ``test_default_paths_are_pinned`` in aw-server-rust (and aw-tauri once #280 lands), and ``test_legacy_dbfile_path_is_pinned`` in aw-server-rust (where the Python database is looked for when migrating). If you change a path, change this page and those tests together, and add a migration for existing installs.
+    These paths are pinned by tests on every platform: ``tests/test_dirs_pinned.py`` in aw-core (Python), ``test_default_paths_are_pinned`` in aw-server-rust and aw-tauri, and ``test_legacy_dbfile_path_is_pinned`` in aw-server-rust (where the Python database is looked for when migrating). If you change a path, change this page and those tests together, and add a migration for existing installs.
 
 .. _data-directory:
 
@@ -30,6 +30,11 @@ This is where the SQLite database and other persistent data is stored.
 - Windows: ``C:\Users\<USER>\AppData\Local\activitywatch\aw-server-rust``
 - macOS: ``~/Library/Application Support/activitywatch/aw-server-rust``
 - Linux: ``~/.local/share/activitywatch/aw-server-rust``
+
+Which folder and file hold your history depends on the server you use:
+
+- Classic app (``aw-qt``): ``peewee-sqlite.v2.db`` in the folder ``aw-server``, unless you :doc:`switched <migrating>` to ``aw-server-rust``.
+- Tauri app, and ``aw-server-rust`` in the classic app: ``sqlite.db`` in the folder ``aw-server-rust``. The Tauri app has no database of its own in the ``aw-tauri`` folder.
 
 .. _relocating-the-database:
 
@@ -43,8 +48,9 @@ machines::
     aw-server-rust --dbpath "E:\ActivityWatchData\sqlite.db"
 
 The value is the path of the database **file**, not of a directory, and the
-folder containing it must already exist. If either is wrong, the server cannot
-open the database.
+folder containing it must already exist. If either is wrong, the server
+cannot open the database. It keeps running anyway, but the web UI shows no data
+and the log says ``Failed to create datastore``.
 
 The flag is only available on the command line: it is not a setting in the
 config file or the web UI, and ``aw-qt`` starts the server without extra

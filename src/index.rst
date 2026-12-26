@@ -29,6 +29,7 @@ Table of contents
    faq
    syncing
    migrating
+   new-computer
    running-on-gnome
    remote-server
    updating

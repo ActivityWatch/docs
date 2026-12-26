@@ -13,7 +13,7 @@ The release builds are produced and tested on the following platforms. Older sys
 
 - **Windows**: Windows 10 or later (x64).
 - **macOS**: macOS 12 (Monterey) or later. Releases are built with a deployment target of 12.0, so older versions fail at launch with errors such as ``dyld: Library not loaded: libswift_Concurrency.dylib``.
-- **Linux**: a distribution with glibc 2.35 or newer (the release is built on Ubuntu 22.04, so e.g. Ubuntu 22.04+, Debian 12+, Fedora 36+). Older distributions fail with ``GLIBC_2.xx not found`` errors; use a newer distribution or :doc:`build from source <installing-from-source>`.
+- **Linux**: a distribution with glibc 2.35 or newer for the classic build (built on Ubuntu 22.04, so e.g. Ubuntu 22.04+, Debian 12+, Fedora 36+). The Tauri packages (``.deb``, ``.rpm``, AppImage) are built on Ubuntu 24.04 and need glibc 2.39 or newer (e.g. Ubuntu 24.04+, Debian 13+, Fedora 40+); on an older system the ``.deb`` installs but ``aw-tauri`` does not start. Older distributions fail with ``GLIBC_2.xx not found`` errors; use a newer distribution or :doc:`build from source <installing-from-source>`.
 - **Android**: see the `Play Store listing <https://play.google.com/store/apps/details?id=net.activitywatch.android>`_ for the supported Android versions.
 
 Installation
@@ -46,6 +46,10 @@ Installation
 
       Install it from the `Play Store <https://play.google.com/store/apps/details?id=net.activitywatch.android>`_, `F-Droid <https://f-droid.org/packages/net.activitywatch.android/>`_, or using the APK from the `aw-android releases page <https://github.com/ActivityWatch/aw-android/releases>`_.
 
+   .. group-tab:: Source
+
+      If you prefer to build ActivityWatch from source, see :doc:`this guide <installing-from-source>`.
+
 
 .. note::
    Starting with ``v0.14``, each release also offers an experimental Tauri distribution (files named ``activitywatch-tauri-*``). It replaces the ``aw-qt`` tray app, embeds ``aw-server-rust``, and on Linux bundles `awatcher <https://github.com/2e3s/awatcher>`_ for native Wayland support. The classic distribution remains the default. From ``v0.14.2``, the classic Linux distribution also bundles awatcher and starts it automatically on Wayland sessions (see :ref:`the Wayland FAQ entry <wayland>`).
@@ -64,6 +68,9 @@ If you want more advanced ways to run ActivityWatch (including running it withou
 
 .. note::
    If you are running GNOME or another desktop environment that does not show system tray icons, install the `AppIndicator and KStatusNotifierItem Support <https://extensions.gnome.org/extension/615/appindicator-support/>`_ extension to get the tray icon back. If that is not an option, or if for some reason Qt can't be used on your machine, read `Running on GNOME`.
+
+.. note::
+   On GNOME with Wayland (the default on Ubuntu, Fedora and Debian), ActivityWatch also needs the `Focused Window D-Bus <https://extensions.gnome.org/extension/5592/focused-window-d-bus/>`_ extension to see which window is active. Without it, no windows are recorded. See :ref:`the Wayland FAQ entry <wayland>` for other desktops.
 
 .. note::
    If you are using a proxy ActivityWatch might not work out of the box. To fix this you can set the environment variable ``NO_PROXY`` to include ``127.0.0.1`` before starting aw-qt. How to set an environment variable depends on your operating system; use Google if you are unsure how to do this.
@@ -108,10 +115,15 @@ Where your data lives
 Everything ActivityWatch has recorded lives in a per-user directory and survives reinstalls and updates. See :doc:`directories` for the exact paths on Windows, macOS and Linux, and where to find the logs if something goes wrong.
 
 .. note::
-   To back up your data, copy that directory. To start fresh, stop ActivityWatch, delete the directory, and start ActivityWatch again — all your watchers will begin logging from a clean slate.
+   To back up your data, copy that directory. With the classic app on Linux, also copy ``~/.config/activitywatch/aw-server``, which has your categories and settings. To take your data to another computer, see :doc:`new-computer`. To start fresh, stop ActivityWatch, delete the directory, and start ActivityWatch again — all your watchers will begin logging from a clean slate.
 
 Autostart
 =========
+
+.. toctree::
+   :hidden:
+
+   systemd-autostart
 
 Both desktop apps, aw-qt and the newer aw-tauri, have a **Start at login** checkbox in their tray menu.
 Ticking it registers ActivityWatch with your operating system so it starts when you log in; unticking it removes that registration.
@@ -191,3 +203,7 @@ A duplicate entry is harmless on its own: both apps only allow one running insta
 
       Window managers and desktop environments that don't support `XDG Autostart <https://wiki.archlinux.org/title/XDG_Autostart>`_ ignore ``~/.config/autostart``.
       There, start ``aw-qt`` (or ``aw-tauri``) from wherever you keep your startup commands, or use `dex <https://github.com/jceb/dex>`_ to run XDG autostart entries.
+
+      On Linux with systemd, you can instead run the server and watchers as
+      :doc:`user services <systemd-autostart>`. This also covers a reliable
+      GNOME/Wayland setup without ``aw-qt``.

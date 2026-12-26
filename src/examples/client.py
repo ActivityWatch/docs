@@ -58,14 +58,11 @@ with client:
 event_data = {"label": "non-heartbeat event"}
 now = datetime.now(timezone.utc)
 event = Event(timestamp=now, data=event_data)
-inserted_event = client.insert_event(bucket_id, event)
-
-# The event returned from insert_event has been assigned an id by aw-server
-assert inserted_event.id is not None
+client.insert_event(bucket_id, event)
 
 # Fetch last 10 events from bucket
 # Should be two events in order of newest to oldest
-# - "shutdown" event with a duration of 0
+# - "non-heartbeat event" with a duration of 0
 # - "heartbeat" event with a duration of 5*sleeptime
 events = client.get_events(bucket_id=bucket_id, limit=10)
 print(events)

@@ -71,8 +71,9 @@ For aw-server-python, ``aw-server/aw-server.toml``::
 
     [server]
     host = "0.0.0.0"      # or the IP address of your network interface of choice
-    cors_origins = "*"    # or a comma-separated list of allowed origins, e.g. "http://<remote IP>:5600"
     # leave other settings as-is
+
+The web UI at ``http://<remote IP>:5600`` works without changing ``cors_origins``. If you have ``cors_origins = "*"`` from an earlier version of this page, remove it: it lets every website you visit read your ActivityWatch data.
 
 For aw-server-rust, ``aw-server-rust/config.toml`` (top-level keys, no ``[server]`` section)::
 

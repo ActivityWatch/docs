@@ -193,6 +193,7 @@ Because it uses ``__CATEGORIES__``, run it from the web UI's Query page:
     RETURN = sort_by_duration(events);
 
 For more transform functions, see the API reference for :py:mod:`aw_transform` and :py:mod:`aw_query`.
+The Rust server brings its own version of them, listed in `functions.rs <https://github.com/ActivityWatch/aw-server-rust/blob/master/aw-query/src/functions.rs>`_.
 
 
 Raw Events (Advanced)
