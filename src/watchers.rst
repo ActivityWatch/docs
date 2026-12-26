@@ -82,7 +82,6 @@ Other watchers to collect all kinds of data.
 - :gh:`0xbrayo/aw-watcher-ps` - Tracks time spent per game on PS5/PS4 by polling your own PlayStation Network presence, by :gh-user:`0xbrayo`.
 - :gh:`RTnhN/aw-watcher-toggl` - A Watcher to import time entries from Toggl.
 - :gh:`sameersismail/aw-watcher-netstatus` - Boolean online/offline monitoring.  Simple and mature project.
-- :gh:`0xbrayo/aw-watcher-network-rs` - Network status watcher.  More feature-rich than aw-watcher-netstatus, includes things like WiFi SSID.
 - :gh:`RTnhN/aw-watcher-buttons` - (WIP) A watcher for tracking external hardware buttons based on an Arduino used for working state.
 - :gh:`0xbrayo/aw-watcher-network-rs` - A watcher for tracking network activity and wifi SSIDs, connected and broadcasting by :gh-user:`0xbrayo`
 - :gh:`tobixen/aw-watcher-lid` - Watches the laptop's lid status, suspend status and power-off status.
