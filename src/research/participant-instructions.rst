@@ -3,16 +3,25 @@
 Participant instructions (Research Edition)
 ===========================================
 
+.. important::
+   These instructions describe the classic desktop build of ActivityWatch Research Edition
+   **v0.14.4-research**. Use the installer your study gave you. If your study names a
+   different build, check with your researcher before changing it.
+
 .. note::
    **For researchers.** This page is maintained by the ActivityWatch project so that studies
-   can link to it instead of maintaining their own copy of the technical steps. It is kept in
-   sync with the current Research Edition build.
+   do not have to work out the technical steps themselves. It is kept in sync with the current
+   Research Edition build.
+
+   Copy it into your participant materials when the study starts, instead of only linking it,
+   and record which build you copied it for. The page changes as new builds are released.
 
    Adapt freely: add your study name, your contact details, and your upload location.
-   Translate as needed. The parts worth linking rather than copying are the mechanics below,
-   because those are what change between releases.
+   Translate as needed.
 
-   *Last reviewed: 2026-09-16, against v0.14.0b5-research.*
+   *Dashboard, export and filtering behaviour checked against v0.14.4-research on
+   2026-12-22 (Linux build). The Windows and macOS installation prompts were last reviewed
+   on 2026-09-16.*
 
 The Research Edition is a separate build. It installs alongside a normal ActivityWatch
 installation without interfering with it: the Research Edition runs on port **5667**, a
@@ -78,13 +87,13 @@ do it. It takes a couple of minutes.
    bottom right near the clock, possibly under the **^** arrow) and choose **Open Dashboard**.
    The dashboard opens in your browser. Check that it says **Research Edition** at the top.
    If the dashboard does not open, go to http://localhost:5667
-2. Click **Raw Data** at the top right of the page. If your dashboard is not in English,
+2. Click **Data** at the top right of the page. If your dashboard is not in English,
    this is the same button under a translated name (Swedish: **Rådata**).
 3. You will see two rows, ``aw-watcher-window_…`` and ``aw-watcher-afk_…``. That is normal.
    **Do not export them one by one.** Scroll down to **Import and export buckets**, and under
    **Export buckets** click **Export all buckets as JSON** (Swedish: **Importera och
    exportera buckets** > **Exportera alla buckets som JSON**).
-4. A file named ``aw-bucket-export.json`` appears in your Downloads folder. You do not need to
+4. A file named ``aw-buckets-export.json`` appears in your Downloads folder. You do not need to
    open or edit it.
 5. Upload that file where your researcher has asked you to.
 
@@ -97,17 +106,18 @@ Notes for researchers
 A few things that reliably cause support questions:
 
 - **Filtering happens at capture, not at export.** The watcher classifies browser titles
-  into study categories and strips URLs *before* the event is recorded, so live Raw Data
-  already shows categories rather than real titles. What live Raw Data still shows is the
+  into study categories and strips URLs *before* the event is recorded, so the live **Data**
+  page already shows categories rather than real titles. What it still shows is the
   **real hostname**: that is rewritten to ``research-participant`` on export only. A
   researcher comparing the dashboard to an export will see the hostname change, and nothing
   else.
-- **The export fails closed, and that is the alarming one.** If the Research Edition was
-  installed over an existing ActivityWatch database, the old unfiltered events are still
-  there, and the export refuses rather than shipping them. The message says to reinstall on
-  a clean profile. Tell participants to install the Research Edition on a machine that has
-  no prior ActivityWatch database, or expect this at the end of the study, when there is no
-  time left to re-collect.
+- **The export fails closed, and that is the alarming one.** If the
+  Research Edition database contains a URL or an unfiltered window title, the export of all
+  buckets is refused. The message says to reinstall on a clean profile. Connecting a browser
+  extension (``aw-watcher-web``) to port 5667 is enough to cause this. Tell participants not
+  to add extra watchers, or expect this at the end of the study, when there is no time left
+  to re-collect. A standard ActivityWatch installation on the same computer keeps its data
+  in a separate folder and does not cause it.
 - **Two buckets is the default**, not a double installation: one window watcher and one AFK
   watcher. Do not use the row count to tell the Research Edition from a standard install --
   a standard installation also shows two buckets, and the two run as separate servers, so
@@ -118,8 +128,7 @@ A few things that reliably cause support questions:
 - **Use "Export all buckets as JSON", not the per-row menu.** The three-dot menu on a row
   exports a single bucket. Participants following that route upload two files, or silently
   omit AFK data.
-- **JSON, not CSV.** CSV covers one bucket, contains events only, carries no metadata, and
-  does not go through the export API.
+- **JSON only.** CSV export is disabled in the Research Edition, and the server refuses it.
 - **The interface may not be in English.** The web UI ships ``en``, ``uk``, ``de``, ``ru``,
   ``zh-CN`` and ``sv`` locales, and it **selects one automatically from the browser
   language** unless the participant has already chosen one. Translation coverage is
@@ -127,7 +136,7 @@ A few things that reliably cause support questions:
   English regardless.
 
   Write button names in both languages in your participant instructions, for example
-  "Rådata (Raw Data)". Assuming English will send some participants looking for a label
+  "Rådata (Data)". Assuming English will send some participants looking for a label
   their screen does not show.
 - **The exported filename is fixed.** It cannot carry a participant number, so your upload
   form needs a field or a per-participant link.
