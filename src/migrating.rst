@@ -32,6 +32,28 @@ On aw-server-rust startup, if no database already exists, it will automatically 
 
 The automatic import only runs when the aw-server-rust database is first created. If you've ran aw-server-rust before (for example, tried it and switched back to aw-server-python), the import will not run again, and data recorded by aw-server-python since then will be missing from aw-server-rust. The server log says so on startup ("Datastore was already initialized, skipping legacy import").
 
+The same happens if the first import is cut off, for example by a shutdown, a crash or a full disk. As of v0.14.5 the next start does not try again, and the web UI shows an empty or incomplete history without saying why. Your old database is not changed, so free up disk space if needed and run the import by hand (see `Running the import manually`_). This applies to the Tauri app too: it has no ``--import-legacy`` option of its own, but it uses the same database, so quit it and run ``aw-server-rust --import-legacy`` from the classic download.
+
+Settings and categories are not imported
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+As of v0.14.5 the import only carries over buckets and events. The settings of the web UI, which include your categories (the ``classes`` setting), the start of day and week, and the landing page, are not imported: aw-server-rust starts with the defaults. The server log does not mention this.
+
+A custom port set in ``aw-server.toml`` is not taken over either: aw-server-rust and the Tauri app listen on 5600 until you set ``port`` in their own ``config.toml`` (in the ``aw-server-rust`` or ``aw-tauri`` folder of the config :doc:`directories`). Watchers and extensions that point at your old port record nothing until then.
+
+To take them along, export your categories first (in the web UI under Settings, "Categorization": Export, then Import on the new server), or copy all settings over with the commands below while the new server is running. The old settings are kept in ``settings.json`` in the ``aw-server`` folder of the config :doc:`directories`; this example is for Linux and needs ``jq`` and ``curl``:
+
+.. code-block:: sh
+
+    f=~/.config/activitywatch/aw-server/settings.json
+    port=5600  # the port of the new server, if you changed it
+    for key in $(jq -r 'keys[]' "$f"); do
+      jq -c --arg k "$key" '.[$k]' "$f" |
+        curl -sS --fail -X POST -H 'Content-Type: application/json' --data-binary @- \
+          "http://localhost:$port/api/0/settings/$key" ||
+        { echo "Stopped: could not copy the setting '$key'"; break; }
+    done
+
 Running the import manually
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -58,7 +80,20 @@ On v0.14.0 and older, which lack ``--import-legacy``, you can retrigger the impo
 Another option for migrating is to use the "Export all"/"Import all" buttons under the "Raw data" menu in the web UI. This should work with all datastores in aw-server-python.
 
 .. note::
-    Importing an aw-server-rust export into aw-server-python is untested and might break in unexpected ways, potentially leading to data loss.
+    To import an aw-server-rust export into aw-server-python, see `Going back to aw-server-python`_.
+
+Going back to aw-server-python
+------------------------------
+
+aw-server-python does not read the aw-server-rust database. After switching back you see your history up to the switch, and nothing recorded with aw-server-rust.
+
+To take the newer data with you, use "Export all buckets as JSON" while aw-server-rust is running, and "Import buckets" in aw-server-python. As of v0.14.5, aw-server-python refuses the whole file if any bucket in it already exists. To import it anyway:
+
+1. If you used aw-server-python again after an earlier try of aw-server-rust, first stop aw-server-rust, run ``aw-server-rust --import-legacy`` once (see `Running the import manually`_), start it and export again. Otherwise what aw-server-python recorded in between is missing from the export, and step 4 deletes its only copy.
+2. Keep the exported file, and copy the ``aw-server`` folder of the data :doc:`directories` somewhere safe.
+3. Check that the export is complete: it has every bucket you want to keep, including your history from before the switch.
+4. In aw-server-python, delete the buckets that are also in the export.
+5. Import the file.
 
 
 Database schema migrations
