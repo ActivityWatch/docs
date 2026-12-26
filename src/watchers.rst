@@ -23,6 +23,9 @@ Watches the active window, its title, and application name.
 - :gh:`2e3s/awatcher` - A compiled watcher for X11 and Wayland to replace default window and AFK watchers, by :gh-user:`2e3s`.
 - :gh:`bobvanderlinden/aw-watcher-window-hyprland` - A window watcher for Hyprland, by :gh-user:`bobvanderlinden`.
 
+For a systemd-managed X11 setup or a GNOME/Wayland setup using the awatcher
+bundle, see :doc:`systemd-autostart`.
+
 Browser watchers
 ----------------
 
@@ -47,7 +50,7 @@ We maintain the watchers for Vim and VS Code. The others are made and maintained
 - :gh:`pytlus93/aw-watcher-netbeans` - NetBeans 18, by :gh-user:`pytlus93`.
 - :gh:`pytlus93/aw-watcher-notepadpp` - Notepad++ plugin for Windows, by :gh-user:`pytlus93`.
 - :gh:`pytlus93/aw-watcher-plsql-developer` - PL/SQL Developer plugin for Windows, by :gh-user:`pytlus93`.
-- :gh:`GrimmTheShrimp/aw-watcher-obsidian` - Obsidian.md extension, in Obsidian's community plugins, by :gh-user:`GrimmTheShrimp`. Last updated in 2023.
+- :gh:`GrimmTheShrimp/aw-watcher-obsidian` - Obsidian plugin, listed as "ActivityWatch" in Obsidian's community plugins, by :gh-user:`GrimmTheShrimp`. Last updated in 2023.
 - :gh:`lowitea/aw-watcher.nvim` - neovim extension, by :gh-user:`lowitea`.
 - :gh:`sachk/aw-watcher-zed` - Zed extension, by :gh-user:`sachk`.
 

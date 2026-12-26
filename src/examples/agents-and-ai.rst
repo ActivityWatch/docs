@@ -33,8 +33,8 @@ risk.
 Get canonical activity
 ----------------------
 
-If you have ``aw-client`` installed, the canonical query is the easiest starting
-point:
+If you have ``aw-client`` installed (``pip install aw-client``), the canonical
+query is the easiest starting point:
 
 .. code-block:: sh
 
@@ -83,6 +83,15 @@ You can also use the Python client directly:
    print("Apps")
    for app, seconds in sorted(app_seconds.items(), key=lambda item: -item[1]):
        print(f"{app}: {seconds / 3600:.2f}h")
+
+If this stops with ``TypeError: 'NoneType' object is not iterable``, you have not
+saved any categories yet, which version 0.5.15 of ``aw-client`` can't handle.
+Save your categories once in the web UI under **Settings → Categorization**, or
+install the current version:
+
+.. code-block:: sh
+
+   pip install "aw-client @ https://github.com/ActivityWatch/aw-client/archive/master.zip"
 
 This produces a bounded, AFK-filtered summary without giving a model raw window
 titles or raw event history.

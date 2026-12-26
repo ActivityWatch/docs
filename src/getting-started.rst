@@ -108,10 +108,15 @@ Where your data lives
 Everything ActivityWatch has recorded lives in a per-user directory and survives reinstalls and updates. See :doc:`directories` for the exact paths on Windows, macOS and Linux, and where to find the logs if something goes wrong.
 
 .. note::
-   To back up your data, copy that directory. To start fresh, stop ActivityWatch, delete the directory, and start ActivityWatch again — all your watchers will begin logging from a clean slate.
+   To back up your data, copy that directory. With the classic app on Linux, also copy ``~/.config/activitywatch/aw-server``, which has your categories and settings. To take your data to another computer, see :doc:`new-computer`. To start fresh, stop ActivityWatch, delete the directory, and start ActivityWatch again — all your watchers will begin logging from a clean slate.
 
 Autostart
 =========
+
+.. toctree::
+   :hidden:
+
+   systemd-autostart
 
 Both desktop apps, aw-qt and the newer aw-tauri, have a **Start at login** checkbox in their tray menu.
 Ticking it registers ActivityWatch with your operating system so it starts when you log in; unticking it removes that registration.
@@ -191,3 +196,7 @@ A duplicate entry is harmless on its own: both apps only allow one running insta
 
       Window managers and desktop environments that don't support `XDG Autostart <https://wiki.archlinux.org/title/XDG_Autostart>`_ ignore ``~/.config/autostart``.
       There, start ``aw-qt`` (or ``aw-tauri``) from wherever you keep your startup commands, or use `dex <https://github.com/jceb/dex>`_ to run XDG autostart entries.
+
+      On Linux with systemd, you can instead run the server and watchers as
+      :doc:`user services <systemd-autostart>`. This also covers a reliable
+      GNOME/Wayland setup without ``aw-qt``.
