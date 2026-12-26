@@ -15,7 +15,7 @@ client.create_bucket(bucket_id, event_type="dummydata")
 shutdown_data = {"label": "some interesting data"}
 now = datetime.now(timezone.utc)
 shutdown_event = Event(timestamp=now, data=shutdown_data)
-inserted_event = client.insert_event(bucket_id, shutdown_event)
+client.insert_event(bucket_id, shutdown_event)
 
 events = client.get_events(bucket_id=bucket_id, limit=1)
 print(events) # Should print a single event in a list

@@ -32,7 +32,7 @@ When an API key is set, every request to ``/api/*`` (except ``GET /api/0/info``)
 Things to keep in mind:
 
 - Authentication is disabled by default on desktop, so existing setups keep working unchanged.
-- It is only supported by ``aw-server-rust``. ``aw-server`` (Python) does not support it.
+- ``aw-server`` (Python) supports it since v0.14.1, with ``api_key`` under ``[server.auth]`` in ``aw-server/aw-server.toml``. The watchers look for the key only in ``aw-server-rust/config.toml``, so in v0.14.5 they fail with ``401`` and record nothing unless you put the same key there too, under ``[auth]``.
 - Every client must send the key. ``aw-sync`` reads it from the server config automatically, and ``aw-client-rust`` accepts one via ``AwClient::new_with_api_key``, but other clients and watchers may not support it yet and will fail with ``401`` once it's enabled.
 - The key protects the API, not the data at rest: anything that can read the config file or the database file can still access your data.
 - Authentication does not make it safe to expose the server on a network. The API is served over plain HTTP, so see `remote-server` before doing so.
@@ -53,8 +53,7 @@ There are two independent requirements:
    across OS accounts; they are not allocated separately for each login.
 2. **Restrict API access.** Use a different secret API key for each user's
    ``aw-server-rust`` instance. Different ports, hostnames, bucket names, or
-   instance profiles are not an access-control boundary. The Python server
-   does not implement API key authentication.
+   instance profiles are not an access-control boundary.
 
 For example, after stopping ActivityWatch, one user can configure port ``5601``
 and another port ``5602``. In each user's own config directory, edit
