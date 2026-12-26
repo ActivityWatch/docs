@@ -1,21 +1,50 @@
 Filtering data
 ==============
 
-.. note::
-    This is a planned feature.
-
 ActivityWatch was born out of a frustration with the privacy issues of existing life logging solutions.
 We feel that it's important that some things that are exceptionally sensitive shouldn't be logged at all.
 This way the cost of data breach is bounded, and the barrier to sharing your own data will hopefully become smaller.
 
-This is expected to be almost impossible to perfect since what someone considers exceptionally sensitive might
-not be for someone else (due to e.g. culture and law). But the basics are easy to get right (such as not logging
-private browser tabs).
+There is no perfect filter, since what someone considers exceptionally sensitive might not be for someone else. These are the ways to keep something out, or to get it out afterwards.
 
-For the ones who believe they can adequately protect their data, they should be offered the option to disable the filter.
+Leave out window titles or apps
+-------------------------------
 
-While we figure out how to best implement this feature, here are some options:
+``aw-watcher-window`` can leave out windows before anything is stored. This works with both :doc:`servers <../server-compare>`. Open the config folder from the tray menu, then ``aw-watcher-window/aw-watcher-window.toml``, and set what you need under ``[aw-watcher-window]``:
 
-- Manually `pausing logging <./pausing-logging.html>`_.
-- Redacting sensitive events from the database using the ``redact_sensitive.py`` example in :gh-aw:`aw-client` (https://github.com/ActivityWatch/aw-client/tree/master/examples).
-- Open the sqlite database, search and delete the events manually.
+.. code-block:: toml
+
+    [aw-watcher-window]
+    exclude_titles = ["incognito", "private browsing", "my bank"]
+    exclude_apps = ["KeePassXC"]
+
+- ``exclude_titles``: a window whose title matches one of these is stored with the title ``excluded``. The app name is kept.
+- ``exclude_apps``: a window of an app that matches one of these is not stored at all.
+- ``exclude_title = true``: no window title is stored, only app names.
+
+The entries are regular expressions, and upper and lower case don't matter. Restart ActivityWatch afterwards. On Linux with Wayland, and in the Tauri app on Linux, ``aw-awatcher`` records the windows instead and doesn't read this file; see `its own filters <https://github.com/2e3s/awatcher#filters>`_.
+
+.. _privacy-filters:
+
+Privacy filters in the web interface
+------------------------------------
+
+Under **Settings → Privacy** you can write rules that drop an event, or replace a part of it, before the server stores it. They apply to every watcher, including the browser extension. The page shows an example to start from.
+
+.. warning::
+    In v0.14.5, only ``aw-server-rust`` applies these rules: the server in the Tauri app, and the one you can :doc:`switch to <../migrating>` in the classic app. The classic app's default server, ``aw-server``, saves the rules but **still stores everything**. Use the options of ``aw-watcher-window`` above there.
+
+The rules only affect new events. What was stored before stays until you delete it.
+
+Private browser windows
+-----------------------
+
+Browsers don't run extensions in private windows unless you allow it, so the browser extension doesn't see them. The window watcher does see the window's title, which contains the title of the page. Exclude it with ``exclude_titles`` as shown above; the words in the title depend on the browser and its language.
+
+Remove what is already stored
+-----------------------------
+
+- Open **Data** in the web interface, open the bucket, and edit or delete single events. Deleting a bucket there removes all its events.
+- For many events, use the ``redact_sensitive.py`` example in :gh-aw:`aw-client` (https://github.com/ActivityWatch/aw-client/tree/master/examples). As it is, it talks to a server in testing mode and only shows what it would change. Remove ``testing=True`` in the script to use your real data, and add ``--wet`` to the command to make the changes. Export your data first.
+
+For a short break, you can also :doc:`pause logging <pausing-logging>`.

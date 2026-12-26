@@ -32,7 +32,7 @@ When an API key is set, every request to ``/api/*`` (except ``GET /api/0/info``)
 Things to keep in mind:
 
 - Authentication is disabled by default on desktop, so existing setups keep working unchanged.
-- It is only supported by ``aw-server-rust``. ``aw-server`` (Python) does not support it.
+- ``aw-server`` (Python) supports it since v0.14.1, with ``api_key`` under ``[server.auth]`` in ``aw-server/aw-server.toml``. The watchers look for the key only in ``aw-server-rust/config.toml``, so in v0.14.5 they fail with ``401`` and record nothing unless you put the same key there too, under ``[auth]``.
 - Every client must send the key. ``aw-sync`` reads it from the server config automatically, and ``aw-client-rust`` accepts one via ``AwClient::new_with_api_key``, but other clients and watchers may not support it yet and will fail with ``401`` once it's enabled.
 - The key protects the API, not the data at rest: anything that can read the config file or the database file can still access your data.
 - Authentication does not make it safe to expose the server on a network. The API is served over plain HTTP, so see `remote-server` before doing so.
@@ -53,8 +53,7 @@ There are two independent requirements:
    across OS accounts; they are not allocated separately for each login.
 2. **Restrict API access.** Use a different secret API key for each user's
    ``aw-server-rust`` instance. Different ports, hostnames, bucket names, or
-   instance profiles are not an access-control boundary. The Python server
-   does not implement API key authentication.
+   instance profiles are not an access-control boundary.
 
 For example, after stopping ActivityWatch, one user can configure port ``5601``
 and another port ``5602``. In each user's own config directory, edit
@@ -112,6 +111,134 @@ that each watcher writes to its intended instance after login and restart.
 This is a manual workaround, not automatic multiuser setup. It does not resolve
 all launcher, browser-extension, or login-session behavior tracked in
 :issue:`75`.
+
+
+Restricting the port to one user on Linux (nftables)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If only one account on a Linux machine should reach ActivityWatch, a firewall
+rule can refuse loopback connections to port 5600 from every other user. This
+works without client support for API keys, so it is useful on its own or as
+defense in depth alongside `API authentication`_. The approach was contributed in
+:issue:`1199`.
+
+You need the ``nft`` command (usually the ``nftables`` package; check with
+``sudo nft --version`` and install it with your distribution's package manager if
+it is missing) and a directory for the rule file. Create the directory with
+``sudo mkdir -p /etc/nftables.d``; some distributions do not ship it.
+
+Find the UID of the account that should keep access with ``id -u USERNAME``
+(``1000`` below), then save this as ``/etc/nftables.d/activitywatch-uid.nft``:
+
+.. code-block:: text
+
+    # Declare, then delete, so reloading the file never duplicates the rules.
+    table inet activitywatch_uid
+    delete table inet activitywatch_uid
+
+    table inet activitywatch_uid {
+        chain output {
+            type filter hook output priority 0; policy accept;
+            oifname "lo" ip6 daddr ::1 tcp dport 5600 counter reject with tcp reset
+            oifname "lo" tcp dport 5600 meta skuid != 1000 counter reject with tcp reset
+        }
+    }
+
+The first rule refuses ``[::1]:5600`` for everyone. The server listens only on
+``127.0.0.1`` by default, so another user could otherwise claim that port on
+``::1`` even while your server runs, and ``http://localhost:5600`` often tries
+``::1`` first. Leave this rule out if you made your server listen on ``::1``. The
+second rule refuses every other user. The file creates and deletes only its own
+table and never runs ``flush ruleset``, so rules managed by
+UFW or firewalld are left alone. Check the file's syntax without loading it with
+``sudo nft -c -f /etc/nftables.d/activitywatch-uid.nft``.
+
+The rules only match loopback traffic. They assume the server is bound to
+loopback (the default); if you expose the server on another interface, they
+do not restrict remote clients.
+
+To load it at boot, create ``/etc/systemd/system/activitywatch-uid-firewall.service``.
+If ``sudo sh -c 'command -v nft'`` reports a path other than ``/usr/sbin/nft``, use that path
+in both ``ExecStart`` and ``ExecStop`` below:
+
+.. code-block:: ini
+
+    [Unit]
+    Description=Restrict ActivityWatch port 5600 to one user
+    After=nftables.service ufw.service firewalld.service
+    Before=systemd-user-sessions.service display-manager.service
+
+    [Service]
+    Type=oneshot
+    RemainAfterExit=yes
+    ExecStart=/usr/sbin/nft -f /etc/nftables.d/activitywatch-uid.nft
+    ExecStop=-/usr/sbin/nft delete table inet activitywatch_uid
+
+    [Install]
+    WantedBy=multi-user.target
+
+Then run ``sudo systemctl daemon-reload`` and
+``sudo systemctl enable --now activitywatch-uid-firewall.service``.
+
+Ordering it after the firewall services means a boot-time ``flush ruleset`` runs
+before the table is created, not after. Ordering it before
+``systemd-user-sessions.service`` and the display manager puts the load attempt
+before normal console, SSH, and graphical logins. This is ordering, not a
+fail-closed dependency: a failed load does not block login, and custom services
+or lingering user services can start independently. If ActivityWatch starts
+from such a service, order that service after this unit too.
+
+To verify, now and again after a reboot, check that the rules are loaded with
+``sudo nft list table inet activitywatch_uid``. Then compare the two accounts:
+
+.. code-block:: sh
+
+    # As the allowed user: prints server info
+    curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
+    # As another user: fails, for example with "Couldn't connect to server" (curl 8.5)
+    # or "Connection reset by peer"
+    sudo -u nobody curl --connect-timeout 3 -sS http://127.0.0.1:5600/api/0/info
+
+The second rule's counter in ``nft list table`` goes up with each refused connection.
+Also confirm that your watchers still write to your server after a reboot.
+
+If ActivityWatch is installed system-wide with an autostart entry (for example
+``/etc/xdg/autostart/aw-qt.desktop``), it also starts in other users' sessions.
+Disable that entry and add a per-user autostart for the allowed account only;
+otherwise another user's session can start a server that claims the port first
+(see *Port squatting* below).
+
+To roll back, run ``sudo systemctl disable --now activitywatch-uid-firewall.service``
+(this deletes the table). If you added the optional ``include`` line to your main
+nftables config (see *Firewall reloads remove the table* below), remove it first:
+otherwise later firewall loads fail because the included file is gone. Then remove
+the unit file and ``/etc/nftables.d/activitywatch-uid.nft``.
+
+Limitations:
+
+- **Port squatting.** The rules filter who can *connect*, not who can *listen*.
+  If another user starts a server on ``127.0.0.1:5600`` before yours does, your watchers
+  are still allowed to connect and will send your data to *their* server. Check
+  who owns the port with ``sudo ss -ltnp 'sport = :5600'``. API authentication
+  does not prevent this either, since a squatting server can accept any key.
+- **Firewall reloads remove the table.** Other tools can rebuild the whole
+  ruleset and silently delete this table. The stock ``/etc/nftables.conf`` on
+  Debian starts with ``flush ruleset``, so ``systemctl restart nftables``
+  or ``nft -f /etc/nftables.conf`` removes it. The unit still reports
+  ``active (exited)``, and every local user can reach port 5600 again until the
+  next boot. After any firewall reload, re-run
+  ``sudo nft list table inet activitywatch_uid``, and restart
+  ``activitywatch-uid-firewall.service`` if the table is gone. Alternatively,
+  add ``include "/etc/nftables.d/activitywatch-uid.nft"`` to the distribution's
+  main nftables config, after its ``flush ruleset`` line, so the reload
+  re-applies it.
+- **Same-user processes.** Any process running under the allowed UID, including
+  malware, keeps full access.
+- **Root.** Root is refused by the rules but can delete the table at any time.
+- **Port changes.** If you move the server off 5600, update both rules to match.
+- **Data at rest.** The rules protect the API only. Keep your home directory
+  private (for example ``chmod 700 ~``) so other users cannot read the database
+  or config files directly.
 
 
 Deleting sensitive data
