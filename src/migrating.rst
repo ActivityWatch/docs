@@ -100,3 +100,46 @@ Database schema migrations
 ==========================
 
 Between versions aw-server-rust might run migrations that upgrade the database schema. These should always go as planned (if not, file an issue), but may mean that you can't downgrade to an older version.
+
+
+.. _removed-sqlite-storage:
+
+Moving away from the ``sqlite`` storage of aw-server-python
+===========================================================
+
+Until v0.14.5, aw-server-python could be set to ``storage = "sqlite"``. That option stopped working in v0.12.2: the server started, but every request failed and nothing was recorded. To record again, set ``storage = "peewee"`` in ``aw-server/aw-server.toml`` (see :doc:`configuration`) and restart ActivityWatch.
+
+Events you recorded with ``sqlite`` in v0.12.1 or older are still in ``sqlite.v1.db``, in the ``aw-server`` folder of the :ref:`data directory <data-directory>`. If you never used the option with those versions, there is nothing to move. Otherwise, add them to your current history with the ``sqlite3`` command-line tool:
+
+1. Start ActivityWatch once with ``storage = "peewee"``, then quit it.
+2. Back up the ``aw-server`` folder of the data directory.
+3. In that folder, save this as ``merge.sql``:
+
+   .. code-block:: sql
+
+       ATTACH 'sqlite.v1.db' AS old;
+       BEGIN;
+       INSERT INTO bucketmodel (id, created, name, type, client, hostname, datastr)
+         SELECT id, created, name, type, client, hostname, datastr FROM old.buckets
+         WHERE id NOT IN (SELECT id FROM bucketmodel);
+       CREATE TEMP TABLE moved AS
+         SELECT new.key AS bucket_id,
+                strftime('%Y-%m-%d %H:%M:%S', us / 1000000, 'unixepoch')
+                  || CASE WHEN us % 1000000 THEN printf('.%06d', us % 1000000) ELSE '' END
+                  || '+00:00' AS timestamp,
+                e.duration, e.datastr
+         FROM (SELECT bucketrow, datastr, CAST(round(starttime) AS INTEGER) AS us,
+                      (endtime - starttime) / 1000000.0 AS duration FROM old.events) AS e
+         JOIN old.buckets AS b ON b.rowid = e.bucketrow
+         JOIN bucketmodel AS new ON new.id = b.id;
+       INSERT INTO eventmodel (bucket_id, timestamp, duration, datastr)
+         SELECT bucket_id, timestamp, duration, datastr FROM moved
+         WHERE NOT EXISTS (SELECT 1 FROM eventmodel AS e
+                           WHERE e.bucket_id = moved.bucket_id AND e.timestamp = moved.timestamp);
+       COMMIT;
+
+4. Run it, then start ActivityWatch again::
+
+       sqlite3 -bail peewee-sqlite.v2.db ".read merge.sql"
+
+Events that are already in your current history are skipped, so running it twice does no harm. If both databases hold an event at the same time in the same bucket, the one already in your history is kept, and the old one is left out rather than added as an overlapping copy. The events in ``sqlite.v1.db`` stay where they are.
