@@ -23,6 +23,7 @@ Table of contents
    introduction
    getting-started
    configuration
+   notifications
    directories
    features
    watchers
