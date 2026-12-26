@@ -46,6 +46,10 @@ Installation
 
       Install it from the `Play Store <https://play.google.com/store/apps/details?id=net.activitywatch.android>`_, `F-Droid <https://f-droid.org/packages/net.activitywatch.android/>`_, or using the APK from the `aw-android releases page <https://github.com/ActivityWatch/aw-android/releases>`_.
 
+   .. group-tab:: Source
+
+      If you prefer to build ActivityWatch from source, see :doc:`this guide <installing-from-source>`.
+
 
 .. note::
    Starting with ``v0.14``, each release also offers an experimental Tauri distribution (files named ``activitywatch-tauri-*``). It replaces the ``aw-qt`` tray app, embeds ``aw-server-rust``, and on Linux bundles `awatcher <https://github.com/2e3s/awatcher>`_ for native Wayland support. The classic distribution remains the default. From ``v0.14.2``, the classic Linux distribution also bundles awatcher and starts it automatically on Wayland sessions (see :ref:`the Wayland FAQ entry <wayland>`).
@@ -64,6 +68,9 @@ If you want more advanced ways to run ActivityWatch (including running it withou
 
 .. note::
    If you are running GNOME or another desktop environment that does not show system tray icons, install the `AppIndicator and KStatusNotifierItem Support <https://extensions.gnome.org/extension/615/appindicator-support/>`_ extension to get the tray icon back. If that is not an option, or if for some reason Qt can't be used on your machine, read `Running on GNOME`.
+
+.. note::
+   On GNOME with Wayland (the default on Ubuntu, Fedora and Debian), ActivityWatch also needs the `Focused Window D-Bus <https://extensions.gnome.org/extension/5592/focused-window-d-bus/>`_ extension to see which window is active. Without it, no windows are recorded. See :ref:`the Wayland FAQ entry <wayland>` for other desktops.
 
 .. note::
    If you are using a proxy ActivityWatch might not work out of the box. To fix this you can set the environment variable ``NO_PROXY`` to include ``127.0.0.1`` before starting aw-qt. How to set an environment variable depends on your operating system; use Google if you are unsure how to do this.

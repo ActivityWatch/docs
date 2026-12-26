@@ -19,8 +19,8 @@ Window watchers
 Watches the active window, its title, and application name.
 
 - :gh-aw:`aw-watcher-window` - The official window watcher for Windows, macOS, and Linux (X11 only).
-- :gh-aw:`aw-watcher-window-wayland` - A window watcher for Wayland, by :gh-user:`johan-bjareholt`.
-- :gh:`2e3s/awatcher` - A compiled watcher for X11 and Wayland to replace default window and AFK watchers, by :gh-user:`2e3s`.
+- :gh-aw:`aw-watcher-window-wayland` - A window and AFK watcher for Wayland compositors such as Sway, phosh and niri (not GNOME or KDE), by :gh-user:`johan-bjareholt`.
+- :gh:`2e3s/awatcher` - A compiled watcher for X11 and Wayland to replace default window and AFK watchers, by :gh-user:`2e3s`. Part of ActivityWatch for Linux since ``v0.14.2``, where it starts by itself on Wayland.
 - :gh:`bobvanderlinden/aw-watcher-window-hyprland` - A window watcher for Hyprland, by :gh-user:`bobvanderlinden`.
 
 For a systemd-managed X11 setup or a GNOME/Wayland setup using the awatcher
