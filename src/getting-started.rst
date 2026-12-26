@@ -192,7 +192,7 @@ A duplicate entry is harmless on its own: both apps only allow one running insta
            sed 's/^Hidden=.*/Hidden=true/' /etc/xdg/autostart/aw-qt.desktop > ~/.config/autostart/aw-qt.desktop
 
       - **Manual entries:** if you created ``~/.config/autostart/aw-qt.desktop`` yourself (``make install`` in aw-qt does this, and GNOME's "Startup Applications" usually names the entry after the command), that is the same file the aw-qt checkbox manages. An entry with any other name, such as a line in your i3 or sway config, is separate: remove it if you switch to the checkbox.
-      - **aw-qt AppImage:** don't use the checkbox. It currently records the temporary path the AppImage is mounted at, which is gone after a reboot. Add the ``.AppImage`` file to your startup applications instead. The aw-tauri AppImage is not affected.
+      - **aw-qt AppImage:** the checkbox works since v0.14.1. If you added the ``.AppImage`` to your startup applications by hand, as these docs used to say, remove that entry before you tick the checkbox. If you ticked the checkbox in v0.14.0, upgrade first, then untick it and tick it again: v0.14.0 saved a temporary path that is gone after a reboot. Do the same after you move or rename the ``.AppImage`` file.
 
       Window managers and desktop environments that don't support `XDG Autostart <https://wiki.archlinux.org/title/XDG_Autostart>`_ ignore ``~/.config/autostart``.
       There, start ``aw-qt`` (or ``aw-tauri``) from wherever you keep your startup commands, or use `dex <https://github.com/jceb/dex>`_ to run XDG autostart entries.
