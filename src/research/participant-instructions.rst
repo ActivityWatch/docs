@@ -42,10 +42,10 @@ by default.
 
 **macOS.** The app asks for two separate permissions, and it needs both:
 
-1. **Accessibility.** On first launch you may see "Missing accessibility permissions".
-   Enable *ActivityWatch Research* under System Settings > Privacy & Security >
-   Accessibility, and restart the app if prompted. Without this permission the app cannot
-   record anything.
+1. **Reading window titles.** On first launch you may see "Missing accessibility permissions".
+   Allow *ActivityWatch Research* under System Settings > Privacy & Security, in the list for
+   your macOS version (see :ref:`macos-permissions`), and restart the app if prompted. Without
+   this permission the app cannot record anything.
 2. **Browser control.** If you use Chrome or Safari, macOS asks whether
    *ActivityWatch Research* may control it. Click **OK**. This is only used to sort the page
    into a category. The address is not stored.

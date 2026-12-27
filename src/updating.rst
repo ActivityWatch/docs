@@ -52,7 +52,7 @@ After the update, just start ``aw-qt`` or ``aw-tauri`` (or your usual autostart 
 macOS
 -----
 
-When updating on macOS, you may need to remove and readd ActivityWatch to your accessibility permissions. If you don't do this, you may end up with empty window titles, or worse.
+When updating on macOS, you may need to remove and readd ActivityWatch in the permission list for your macOS version (see :ref:`macos-permissions`). If you don't do this, you may end up with empty window titles, or worse.
 
 .. note::
     You need to actually remove the ActivityWatch entry in the list and readd it (rechecking the checkbox isn't enough).
