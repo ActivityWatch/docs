@@ -244,6 +244,11 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
    The ``sed`` part is needed: after an error, ``.dump`` ends with ``ROLLBACK``, which would undo everything and leave ``restored.db`` empty.
 
+   On Windows, use the program from sqlite.org and go through a file instead of ``|``, because PowerShell can change letters like ``å`` on the way::
+
+       sqlite3 sqlite.db ".output recovered.sql" ".recover"
+       sqlite3 restored.db ".read recovered.sql"
+
 5. Check that your events are in the new file. This prints how many there are::
 
        sqlite3 restored.db 'SELECT count(*) FROM events;'
