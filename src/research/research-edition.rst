@@ -99,9 +99,10 @@ erik@bjareho.lt.
 Before you recruit: try one export
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Install the build and the category map exactly as a participant would, visit one site from
-each category, and use **Export all buckets as JSON**. Check that the file contains your
-category names.
+Install the build and the category map exactly as a participant would, and visit one site
+from each category. If you use ``research_app_category_map``, also open an app from each of
+its categories. Then use **Export all buckets as JSON** and check that the file contains all
+your category names.
 
 .. warning::
    **In v0.14.4-research and earlier, a study with its own category names cannot export.**
