@@ -31,7 +31,7 @@ The browser extension (ActivityWatch Web Watcher) records the active tab of your
 * the name of your browser and of your computer, and a profile name if you enter one in the extension's settings
 * the address of the page you came from, only if you turn on *Referrer* in the extension's settings (off by default, from version 0.7.0)
 
-This is how ActivityWatch can show you how much time you spend on which websites. The extension uses it for nothing else, and sends it only to ActivityWatch on the same device, never to us or to anyone else.
+This is how ActivityWatch can show you how much time you spend on which websites. The extension uses it for nothing else, and sends it only to ActivityWatch on the same device, never to us or to anyone else. ActivityWatch keeps it there, unless you choose to use an optional feature that sends out a part of it, such as the names of the websites (see `Optional AI Summary`_).
 
 Private windows are recorded only if you allow the extension to run in them.
 
