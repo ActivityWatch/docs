@@ -39,6 +39,8 @@ Enable and configure notifications
    * **Thresholds:** positive whole minutes. Start with one number, such as
      ``30``. You can enter several separated by commas, such as ``30, 60``;
      each threshold can trigger a notification as accumulated time crosses it.
+     The minutes count the category's total active time today. The count starts
+     again at the **Start of day** set in **Settings** (04:00 by default).
    * **Type:** choose **Warning (exceeded limit)** for a limit or
      **Goal (reached target)** for a target you want to reach.
 
