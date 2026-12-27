@@ -238,7 +238,7 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
    ``.recover`` reads only the main database file and does not apply uncheckpointed frames from ``sqlite.db-wal``. Without the checkpoint, heartbeats committed just before the crash but never checkpointed would be silently dropped. If the checkpoint itself errors because the file is malformed, those WAL-only events cannot be recovered; the rest of the file still can.
 
-   ``.recover`` salvages more from a badly damaged file than ``.dump``. Some ``sqlite3`` builds lack it and print ``no such table: sqlite_dbpage``; in that case delete ``restored.db`` and use this instead::
+   ``.recover`` salvages more from a badly damaged file than ``.dump``. Some ``sqlite3`` builds lack it and print ``no such table: sqlite_dbpage``; in that case delete ``restored.db`` and repeat this step with the program from `sqlite.org <https://sqlite.org/download.html>`__ ("Precompiled Binaries", ``sqlite-tools``), which has it. On Linux and macOS you can also use ``.dump``::
 
        sqlite3 sqlite.db .dump | sed 's/^ROLLBACK;.*/COMMIT;/' | sqlite3 restored.db
 
