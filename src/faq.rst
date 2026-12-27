@@ -217,12 +217,13 @@ See `ActivityWatch/activitywatch#571
 <https://github.com/ActivityWatch/activitywatch/issues/571>`__ for the
 original report and discussion.
 
+.. _the-server-fails-to-start-database-disk-image-is-malformed:
 .. _recovering-a-corrupted-database:
 
-The server fails to start: "database disk image is malformed"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ActivityWatch says "database disk image is malformed"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The SQLite database was damaged, usually by a crash or power loss mid-write. You can usually rebuild it with the ``sqlite3`` command-line tool:
+You see this in the log when the server doesn't start, or in a red box in the web UI. The SQLite database was damaged, usually by a crash or power loss mid-write. You can usually rebuild it with the ``sqlite3`` command-line tool. The steps use ``sqlite.db``, the file of the Tauri version and of ``aw-server-rust``. In the classic version it is ``peewee-sqlite.v2.db`` in the folder ``aw-server``, and the table in step 5 is called ``eventmodel``.
 
 1. Quit ActivityWatch completely (including the tray icon), so nothing writes to the database.
 2. Open the :ref:`data directory <data-directory>` and back up ``sqlite.db`` together with any ``sqlite.db-wal`` and ``sqlite.db-shm`` files next to it.
@@ -237,15 +238,30 @@ The SQLite database was damaged, usually by a crash or power loss mid-write. You
 
    ``.recover`` reads only the main database file and does not apply uncheckpointed frames from ``sqlite.db-wal``. Without the checkpoint, heartbeats committed just before the crash but never checkpointed would be silently dropped. If the checkpoint itself errors because the file is malformed, those WAL-only events cannot be recovered; the rest of the file still can.
 
-   ``.recover`` salvages more from a badly damaged file than ``.dump``. Some ``sqlite3`` builds lack it and print ``no such table: sqlite_dbpage``; in that case delete ``restored.db`` and use ``sqlite3 sqlite.db .dump | sqlite3 restored.db`` instead.
+   ``.recover`` salvages more from a badly damaged file than ``.dump``. Some ``sqlite3`` builds lack it and print ``no such table: sqlite_dbpage``; in that case delete ``restored.db`` and repeat this step with the program from `sqlite.org <https://sqlite.org/download.html>`__ ("Precompiled Binaries", ``sqlite-tools``), which has it. On Linux and macOS you can also use ``.dump``::
 
-5. ``.dump`` does not copy the schema version. Check it on the new file with ``sqlite3 restored.db 'PRAGMA user_version;'``, and if it prints ``0``, set it to the number from step 3::
+       sqlite3 sqlite.db .dump | sed 's/^ROLLBACK;.*/COMMIT;/' | sqlite3 restored.db
+
+   The ``sed`` part is needed: after an error, ``.dump`` ends with ``ROLLBACK``, which would undo everything and leave ``restored.db`` empty.
+
+   On Windows, use the program from sqlite.org and go through a file instead of ``|``, because PowerShell can change letters like ``å`` on the way::
+
+       sqlite3 sqlite.db ".output recovered.sql" ".recover"
+       sqlite3 restored.db ".read recovered.sql"
+
+5. Check that your events are in the new file. This prints how many there are::
+
+       sqlite3 restored.db 'SELECT count(*) FROM events;'
+
+   If it prints ``0`` or ``no such table``, the rebuild failed. Keep the original file.
+
+6. ``.dump`` does not copy the schema version. Check it on the new file with ``sqlite3 restored.db 'PRAGMA user_version;'``, and if it prints ``0``, set it to the number from step 3::
 
        sqlite3 restored.db 'PRAGMA user_version = N;'
 
    Without this, aw-server-rust releases before the fix in `aw-server-rust#776 <https://github.com/ActivityWatch/aw-server-rust/pull/776>`_ re-run every migration on startup and crash with a duplicate-column error. Newer releases infer the version and log a warning, but setting it is harmless.
 
-6. Move the damaged ``sqlite.db`` (and its ``-wal``/``-shm`` files) out of the way, rename ``restored.db`` to ``sqlite.db``, and start ActivityWatch again.
+7. Move the damaged ``sqlite.db`` (and its ``-wal``/``-shm`` files) out of the way, rename ``restored.db`` to ``sqlite.db``, and start ActivityWatch again.
 
 Events that sat on damaged pages are lost; everything else comes back. Background and reports: `aw-server#89 <https://github.com/ActivityWatch/aw-server/issues/89>`_.
 
