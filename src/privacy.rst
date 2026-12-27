@@ -24,18 +24,22 @@ However, it's crucial to understand that:
 Browser Extension
 -----------------
 
-The browser extension (ActivityWatch Web Watcher) records the tab you are looking at:
+The browser extension (ActivityWatch Web Watcher) records the active tab of your browser, also while another program is in front:
 
-* its address (URL) and title
+* its address (URL) and title, and when it was active
 * whether it plays sound, whether it is in a private window, and how many tabs are open
 * the name of your browser and of your computer, and a profile name if you enter one in the extension's settings
 * the address of the page you came from, only if you turn on *Referrer* in the extension's settings (off by default, from version 0.7.0)
 
-It needs this to show you how much time you spend on which websites, and uses it for nothing else. The extension sends it only to ActivityWatch on the same device, never to us or to anyone else.
+ActivityWatch needs this to show you how much time you spend on which websites, and uses it for nothing else. The extension sends it only to ActivityWatch on the same device, never to us or to anyone else.
 
 Private windows are recorded only if you allow the extension to run in them.
 
-From version 0.7.0, you can list websites that are never recorded, or have only the address of the website stored instead of the full address of each page. The setting *Show URL in window title* is off by default. If you turn it on, other programs on your device can read the address in the window title.
+The extension keeps its settings (with the API key, if you entered one) and the last recorded tab in the browser's own storage.
+
+From version 0.7.0, you can list websites that the extension never records, or have it store only the address of the website instead of the full address of each page. Page titles are still stored. Both settings apply to the extension only: ActivityWatch's window watcher still records the title of the browser window, and on macOS also the address of the page.
+
+The setting *Show URL in window title* (from version 0.7.0) is off by default. If you turn it on, the address becomes part of the window title. ActivityWatch's window watcher then records it, and other programs on your device can read it. In Chrome it also shows in the tab and in the browser history.
 
 The extension's use of information follows the `Chrome Web Store User Data Policy <https://developer.chrome.com/docs/webstore/program-policies/user-data-faq>`_, including the Limited Use requirements.
 
