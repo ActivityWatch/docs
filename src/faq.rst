@@ -121,16 +121,17 @@ Why does Windows or my antivirus say that ActivityWatch is a virus?
 
 It is most likely a false alarm. The Windows programs are not signed yet, and they check which window is in front and whether you are using the mouse and keyboard. Antivirus programs often treat that combination as suspicious. A name that ends in ``!ml``, such as ``Trojan:Win32/Wacatac.B!ml`` from Microsoft Defender, means that a machine-learning model made a guess, not that a known virus was found.
 
-Before you allow the file, check that your download is the one we published:
+Before you run a flagged file, check that your download is the one we published:
 
-1. Download ActivityWatch only from our `releases on GitHub <https://github.com/ActivityWatch/activitywatch/releases>`__, and keep the installer or zip file you downloaded.
-2. In PowerShell, run this with the name of your file::
+1. Download ActivityWatch only from our `releases on GitHub <https://github.com/ActivityWatch/activitywatch/releases>`__, and keep the installer or zip file.
+2. If the antivirus has removed the download itself, restore it first (see below), but don't open it yet.
+3. In PowerShell, in the folder with the download, run this with the name of your file::
 
        Get-FileHash .\activitywatch-v0.14.6-windows-x86_64-setup.exe
 
-3. Compare the result with the ``sha256`` value next to the same file on the release page, under *Assets*. Capital and small letters don't matter. If the values differ, delete the file and download it again.
+4. Compare the result with the ``sha256`` value next to the same file on the release page, under *Assets*. Capital and small letters don't matter. If the values differ, delete the file without opening it.
 
-If they match, you can get the file back in Microsoft Defender: open *Windows Security → Virus & threat protection → Protection history*, select the entry and choose *Restore*. On a work computer, ask your IT department.
+To restore a file in Microsoft Defender, open *Windows Security → Virus & threat protection → Protection history*, select the entry and choose *Restore*. If Defender took a program from an installed ActivityWatch, such as ``aw-qt.exe``, restore it only after the values for your download match. On a work computer, ask your IT department.
 
 You can also `report the false alarm to Microsoft <https://www.microsoft.com/en-us/wdsi/filesubmission>`__, or to the maker of your antivirus program. A new release can set off the warning again. Signing the Windows programs should make this rarer; :issue:`632` tracks that.
 
