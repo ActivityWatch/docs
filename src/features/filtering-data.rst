@@ -10,7 +10,7 @@ There is no perfect filter, since what someone considers exceptionally sensitive
 Leave out window titles or apps
 -------------------------------
 
-``aw-watcher-window`` can leave out windows before anything is stored. This works with both :doc:`servers <../server-compare>`. Open the config folder from the tray menu, then ``aw-watcher-window/aw-watcher-window.toml``, and set what you need under ``[aw-watcher-window]``:
+``aw-watcher-window`` can leave out windows before anything is stored. This works with both :doc:`servers <../server-compare>`. Open the config folder from the tray menu, then ``aw-watcher-window/aw-watcher-window.toml``, and set what you need:
 
 .. code-block:: toml
 
@@ -22,7 +22,20 @@ Leave out window titles or apps
 - ``exclude_apps``: a window of an app that matches one of these is not stored at all.
 - ``exclude_title = true``: no window title is stored, only app names.
 
-The entries are regular expressions, and upper and lower case don't matter. Restart ActivityWatch afterwards. On Linux with Wayland, and in the Tauri app on Linux, ``aw-awatcher`` records the windows instead and doesn't read this file; see `its own filters <https://github.com/2e3s/awatcher#filters>`_.
+The file already has the heading ``[aw-watcher-window]`` and these lines, with a ``#`` in front. Change them there and remove the ``#``. If a line is missing, because the file is from an older version, add it below the heading. Don't add the heading a second time: the watcher can't start with it.
+
+Upper and lower case don't matter, and a part of the name is enough. The entries are regular expressions, so put a backslash before characters like ``+``, ``*``, ``(`` and ``)``, and use single quotes: ``exclude_apps = ['notepad\+\+']``.
+
+Restart ActivityWatch afterwards. If it then says "Module aw-watcher-window quit unexpectedly", it can't read the file, and **no windows are recorded** until you correct it.
+
+To leave out the lock screen, use ``exclude_apps = ["loginwindow"]`` on macOS and ``exclude_apps = ["LockApp"]`` on Windows.
+
+On Linux with Wayland, and in the Tauri app on Linux, ``aw-awatcher`` records the windows instead and doesn't read this file; see `its own filters <https://github.com/2e3s/awatcher#filters>`_.
+
+Hide something, but keep recording it
+-------------------------------------
+
+To keep an app out of the charts only, make a :doc:`category <categorization>` for it. Then open **Activity → Filters** and choose it under **Hide categories**. It is left out of the lists and the total time, on every day you look at, until you remove it there.
 
 .. _privacy-filters:
 
