@@ -20,6 +20,7 @@
 # import os
 # import sys
 import json
+import os
 from datetime import date
 
 # -- General configuration ------------------------------------------------
@@ -453,5 +454,33 @@ def _add_landing_jsonld(app, pagename, templatename, context, doctree):
         context["metatags"] = context.get("metatags", "") + _landing_jsonld()
 
 
+# Google Analytics. Read the Docs used to inject the tag, and stopped on 2024-10-07:
+# https://about.readthedocs.com/blog/2024/07/addons-by-default/
+# Only for the published docs, not for local builds or pull request previews.
+GA_MEASUREMENT_ID = "G-RBQRE18W2W"
+
+
+def _add_google_analytics(app):
+    if (
+        os.environ.get("READTHEDOCS") != "True"
+        or os.environ.get("READTHEDOCS_VERSION_TYPE") == "external"
+    ):
+        return
+    app.add_js_file(
+        f"https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}",
+        loading_method="async",
+    )
+    app.add_js_file(
+        None,
+        body=(
+            "window.dataLayer = window.dataLayer || [];"
+            "function gtag(){dataLayer.push(arguments);}"
+            "gtag('js', new Date());"
+            f"gtag('config', '{GA_MEASUREMENT_ID}');"
+        ),
+    )
+
+
 def setup(app):
     app.connect("html-page-context", _add_landing_jsonld)
+    _add_google_analytics(app)
