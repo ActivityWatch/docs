@@ -15,7 +15,7 @@ Leave out window titles or apps
 .. code-block:: toml
 
     [aw-watcher-window]
-    exclude_titles = ["incognito", "private browsing", "my bank"]
+    exclude_titles = ["private browsing", "inprivate", "my bank"]
     exclude_apps = ["KeePassXC"]
 
 - ``exclude_titles``: a window whose title matches one of these is stored with the title ``excluded``. The app name is kept.
@@ -52,7 +52,24 @@ The rules only affect new events. What was stored before stays until you delete 
 Private browser windows
 -----------------------
 
-Browsers don't run extensions in private windows unless you allow it, so the browser extension doesn't see them. The window watcher does see the window's title, which contains the title of the page. Exclude it with ``exclude_titles`` as shown above; the words in the title depend on the browser and its language.
+Browsers don't run extensions in private windows unless you allow it, so the browser extension doesn't see them. The window watcher still records the title of the window, and that contains the title of the page. How to keep it out depends on the browser:
+
+- **Firefox** writes "Private Browsing" into the title of a private window, in the language of the browser. **Edge** writes "[InPrivate]". Both can be excluded with ``exclude_titles`` as shown above.
+- **Chrome** on Windows and Linux doesn't mark the title, so no rule can tell a private window from a normal one. ``"incognito"`` matches only the empty new tab, not the pages you open. Give the window a fixed name instead, see below.
+- **Chrome on macOS**: nothing to do, ``aw-watcher-window`` recognizes private windows and stores neither the app nor the title.
+- **Safari**: private windows can't be recognized.
+
+To give private windows in Chrome a fixed name, open them from a shortcut with two options. On Windows, copy your Chrome shortcut, open its **Properties**, and add this at the end of **Target**, after a space:
+
+.. code-block:: none
+
+    --incognito --window-name="Private window"
+
+On Linux, the command is ``google-chrome --incognito --window-name="Private window"``.
+
+ActivityWatch then stores the title "Private window", whatever page is open. This works while other Chrome windows are open, too. Only that window has the name: one that you open with :kbd:`Ctrl+Shift+N` is recorded with its page titles.
+
+To check your browser, open a page in a private window, wait a few seconds, and look at the **Timeline**.
 
 Remove what is already stored
 -----------------------------
