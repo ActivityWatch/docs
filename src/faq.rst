@@ -93,6 +93,22 @@ After saving the file, restart ActivityWatch or ``aw-watcher-afk`` for the chang
 If idle or locked-screen time is still counted as active time, first check that ``aw-watcher-afk`` is running and that the Timeline view shows an ``afk`` period while you are away.
 See :doc:`configuration` for the related ``aw-watcher-afk`` options.
 
+.. _wrong-time-zone:
+
+Why does ActivityWatch show the wrong time, or yesterday's activity as today?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Your browser is probably hiding your time zone. ActivityWatch shows times in the time zone that the browser reports. LibreWolf reports UTC to every page, and so does Firefox when ``privacy.resistFingerprinting`` is on. The hours are then shifted, and each day begins and ends at the wrong moment. What was recorded is correct.
+
+You can let ActivityWatch alone see your time zone. Other websites still won't:
+
+1. Type ``about:config`` in the address bar and press Enter. If a warning appears, accept it.
+2. Search for ``privacy.resistFingerprinting.exemptedDomains`` and click the pencil next to it.
+3. Replace the text with ``localhost,127.0.0.1`` and click the check mark. If you had entered websites of your own there, keep them and add these two, separated by commas.
+4. Reload the ActivityWatch page.
+
+If the time is still wrong, check the time zone of your computer. A browser extension that changes the time zone has the same effect; turn it off for ``localhost``.
+
 .. _macos-permissions:
 
 What macOS permissions does ActivityWatch need?
