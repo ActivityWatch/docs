@@ -24,9 +24,7 @@ However, it's crucial to understand that:
 Analytics
 ---------
 
-The ActivityWatch application does not use any third-party analytics services to track your behavior.
-
-Our websites (activitywatch.net, this documentation, and the forum) use Google Analytics to count visits and see which pages are read. This is separate from the application, and never includes any data that ActivityWatch has collected on your device.
+ActivityWatch does not use any third-party analytics services to track your behavior.
 
 Software Updates
 ----------------
