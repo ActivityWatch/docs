@@ -28,7 +28,7 @@ Upper and lower case don't matter, and a part of the name is enough. The entries
 
 Restart ActivityWatch afterwards. If it then says "Module aw-watcher-window quit unexpectedly", it can't read the file, and **no windows are recorded** until you correct it.
 
-To leave out the lock screen, use ``exclude_apps = ["loginwindow"]`` on macOS and ``exclude_apps = ["LockApp"]`` on Windows.
+To leave out the lock screen, add ``loginwindow`` (macOS) or ``LockApp`` (Windows) to the same list: ``exclude_apps = ["KeePassXC", "LockApp"]``. Don't write a second ``exclude_apps`` line, the watcher can't start with that either.
 
 On Linux with Wayland, and in the Tauri app on Linux, ``aw-awatcher`` records the windows instead and doesn't read this file; see `its own filters <https://github.com/2e3s/awatcher#filters>`_.
 
