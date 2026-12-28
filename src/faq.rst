@@ -129,9 +129,9 @@ Before you run a flagged file, check that your download is the one we published:
 
        Get-FileHash .\activitywatch-v0.14.6-windows-x86_64-setup.exe
 
-4. Compare the result with the ``sha256`` value next to the same file on the release page, under *Assets*. Capital and small letters don't matter. If the values differ, delete the file without opening it.
+4. Compare the result with the ``sha256`` value next to the same file on the release page, under *Assets*. Capital and small letters don't matter. If the values differ, delete the file without opening it. Old releases have no such value; download the latest one instead.
 
-To restore a file in Microsoft Defender, open *Windows Security → Virus & threat protection → Protection history*, select the entry and choose *Restore*. If Defender took a program from an installed ActivityWatch, such as ``aw-qt.exe``, restore it only after the values for your download match. On a work computer, ask your IT department.
+To restore a file in Microsoft Defender, open *Windows Security → Virus & threat protection → Protection history*, select the entry and choose *Restore*. The check above covers your download, not programs that were already installed. If Defender took one of those, such as ``aw-qt.exe``, don't restore it: install ActivityWatch again from a download you have checked, and restore the program only if Defender takes it from that new installation. On a work computer, ask your IT department.
 
 You can also `report the false alarm to Microsoft <https://www.microsoft.com/en-us/wdsi/filesubmission>`__, or to the maker of your antivirus program. A new release can set off the warning again. Signing the Windows programs should make this rarer; :issue:`632` tracks that.
 
