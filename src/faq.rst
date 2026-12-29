@@ -93,6 +93,26 @@ After saving the file, restart ActivityWatch or ``aw-watcher-afk`` for the chang
 If idle or locked-screen time is still counted as active time, first check that ``aw-watcher-afk`` is running and that the Timeline view shows an ``afk`` period while you are away.
 See :doc:`configuration` for the related ``aw-watcher-afk`` options.
 
+.. _less-time-than-worked:
+
+Why does ActivityWatch show less time than I spent at work?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Usually because of short pauses. The Activity page, including the Category Sunburst, leaves out the time you were away, and every stretch of more than 3 minutes without keyboard or mouse input counts as away, from its first second (see :ref:`how-does-aw-know-when-im-afk`). Reading on paper, a phone call or a talk with a colleague adds up over a day.
+
+To see how much time you were away:
+
+1. On the Activity page, open the **⋮** menu next to the periods, choose **exact times**, and enter when you started and finished.
+2. Note the **Time active**.
+3. Open **Filters** and untick **Exclude inactive time**. The **Time active** now includes the time you were away while the computer was on. The difference is your time away. Time when the computer was asleep or switched off is in neither number.
+
+To count short pauses as work, but not your lunch break:
+
+1. Open **Tools → Work Report**.
+2. Under **Categories**, add everything that should count. Only *Work* is selected at first, so add *Uncategorized* and the others if you want the whole day.
+3. Set **Break Time** to a length between your short pauses and your real breaks, for example 10 minutes. Pauses up to that length count as work, longer ones don't.
+4. Click **Calculate Work Time**. You get one line per day.
+
 .. _wrong-time-zone:
 
 Why does ActivityWatch show the wrong time, or yesterday's activity as today?
@@ -129,6 +149,27 @@ The core install asks for as little as possible:
 The one exception is the optional, separately installed `aw-import-screentime <https://github.com/ActivityWatch/aw-import-screentime>`_ importer, which reads Apple's Screen Time data store and therefore needs Full Disk Access for the terminal or app that runs it.
 Apple has said that future macOS versions will only grant Full Disk Access with "very explicit user action", so expect an extra confirmation step there.
 You can revoke the permission again at any time in *System Settings → Privacy & Security → Full Disk Access*.
+
+.. _antivirus-warning:
+
+Why does Windows or my antivirus say that ActivityWatch is a virus?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+It is most likely a false alarm. The Windows programs are not signed yet, and they check which window is in front and whether you are using the mouse and keyboard. Antivirus programs often treat that combination as suspicious. A name that ends in ``!ml``, such as ``Trojan:Win32/Wacatac.B!ml`` from Microsoft Defender, means that a machine-learning model made a guess, not that a known virus was found.
+
+Before you run a flagged file, check that your download is the one we published:
+
+1. Download ActivityWatch only from our `releases on GitHub <https://github.com/ActivityWatch/activitywatch/releases>`__, and keep the installer or zip file.
+2. If the antivirus has removed the download itself, restore it first (see below), but don't open it yet.
+3. In PowerShell, in the folder with the download, run this with the name of your file::
+
+       Get-FileHash .\activitywatch-v0.14.6-windows-x86_64-setup.exe
+
+4. Compare the result with the ``sha256`` value next to the same file on the release page, under *Assets*. Capital and small letters don't matter. If the values differ, delete the file without opening it. Old releases have no such value; download the latest one instead.
+
+To restore a file in Microsoft Defender, open *Windows Security → Virus & threat protection → Protection history*, select the entry and choose *Restore*. The check above covers your download, not programs that were already installed. If Defender took one of those, such as ``aw-qt.exe``, don't restore it: install ActivityWatch again from a download you have checked, and restore the program only if Defender takes it from that new installation. On a work computer, ask your IT department.
+
+You can also `report the false alarm to Microsoft <https://www.microsoft.com/en-us/wdsi/filesubmission>`__, or to the maker of your antivirus program. A new release can set off the warning again. Signing the Windows programs should make this rarer; :issue:`632` tracks that.
 
 .. _wayland:
 
