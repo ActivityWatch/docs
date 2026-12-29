@@ -100,7 +100,7 @@ Why does ActivityWatch show the wrong time, or yesterday's activity as today?
 
 Your browser is probably hiding your time zone. ActivityWatch shows times in the time zone that the browser reports. LibreWolf reports UTC to every page, and so does Firefox when ``privacy.resistFingerprinting`` is on. The hours are then shifted, and each day begins and ends at the wrong moment. What was recorded is correct.
 
-You can let pages on ``localhost`` and ``127.0.0.1`` see your time zone. This includes ActivityWatch and any other pages served on those hosts, regardless of port. Unrelated remote websites remain protected:
+You can let pages on ``localhost`` and ``127.0.0.1`` see your time zone. This includes ActivityWatch and any other pages served on those hosts, regardless of port. The exception disables Resist Fingerprinting protections for those hosts, not just time-zone hiding. Unrelated remote websites remain protected:
 
 1. Type ``about:config`` in the address bar and press Enter. If a warning appears, accept it.
 2. Search for ``privacy.resistFingerprinting.exemptedDomains`` and click the pencil next to it.
