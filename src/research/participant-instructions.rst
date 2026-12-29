@@ -97,6 +97,9 @@ do it. It takes a couple of minutes.
    open or edit it.
 5. Upload that file where your researcher has asked you to.
 
+If the export shows an error, **do not uninstall ActivityWatch or delete its data**, even if
+the message says so. Your data is still there. Send the message to your researcher.
+
 If something looks wrong, contact your researcher rather than searching online. The study
 version behaves differently from the public ActivityWatch.
 
@@ -113,7 +116,9 @@ A few things that reliably cause support questions:
   else.
 - **The export fails closed, and that is the alarming one.** If the
   Research Edition database contains a URL or an unfiltered window title, the export of all
-  buckets is refused. The message says to reinstall on a clean profile. Connecting a browser
+  buckets is refused. In v0.14.4-research and earlier the message says to delete the database
+  and reinstall. **Tell participants not to do that**: the database is the only copy of what
+  they recorded. They should contact you instead. Connecting a browser
   extension (``aw-watcher-web``) to port 5667 is enough to cause this. Tell participants not
   to add extra watchers, or expect this at the end of the study, when there is no time left
   to re-collect. A standard ActivityWatch installation on the same computer keeps its data

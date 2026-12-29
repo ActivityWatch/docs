@@ -77,7 +77,8 @@ end-of-study export. A variant is therefore mostly:
    categories (unmatched browser windows are stored as ``excluded``). Application names
    are kept by default. To replace them with categories and mark unmapped apps as
    ``Excluded``, configure the optional ``research_app_category_map``. This is the part
-   only the study can define.
+   only the study can define. If you use your own category names, read
+   :ref:`research-own-categories` first.
 2. **A tagged build**: research builds are published as GitHub prereleases with a
    ``-research`` tag, which gives participants a stable download link you can cite in a
    methods section.
@@ -92,6 +93,30 @@ in touch and the variant can be adjusted to them.
 
 To request a variant, contact Erik Bjäreholt, the ActivityWatch maintainer, at
 erik@bjareho.lt.
+
+.. _research-own-categories:
+
+Before you recruit: try one export
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Install the build and the category map exactly as a participant would, and visit one site
+from each category. If you use ``research_app_category_map``, also open an app from each of
+its categories. Then use **Export all buckets as JSON** and check that the file contains all
+your category names.
+
+.. warning::
+   **In v0.14.4-research and earlier, a study with its own category names cannot export.**
+   Those builds only accept the names of the map they ship with. Recording works, and the
+   export at the end is refused. If this happens, nothing is lost: keep the database and
+   contact us.
+
+Two things to know about the file:
+
+- **Times are in UTC, and the participant's time zone is not stored.** 23:30 in Brussels in
+  winter appears as 22:30. If the time of day matters to your study, ask participants for
+  their time zone and whether they travelled.
+- **It does not say whose data it is.** Every participant's file has the same name and the
+  same bucket names, so ask for the participant number where they upload it.
 
 Platform status
 ---------------
