@@ -113,6 +113,22 @@ To count short pauses as work, but not your lunch break:
 3. Set **Break Time** to a length between your short pauses and your real breaks, for example 10 minutes. Pauses up to that length count as work, longer ones don't.
 4. Click **Calculate Work Time**. You get one line per day.
 
+.. _wrong-time-zone:
+
+Why does ActivityWatch show the wrong time, or yesterday's activity as today?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Your browser is probably hiding your time zone. ActivityWatch shows times in the time zone that the browser reports. LibreWolf reports UTC to every page, and so does Firefox when ``privacy.resistFingerprinting`` is on. The hours are then shifted, and each day begins and ends at the wrong moment. What was recorded is correct.
+
+You can let pages on ``localhost`` and ``127.0.0.1`` see your time zone. This includes ActivityWatch and any other pages served on those hosts, regardless of port. The exception disables Resist Fingerprinting protections for those hosts, not just time-zone hiding. Unrelated remote websites remain protected:
+
+1. Type ``about:config`` in the address bar and press Enter. If a warning appears, accept it.
+2. Search for ``privacy.resistFingerprinting.exemptedDomains`` and click the pencil next to it.
+3. Replace the text with ``localhost,127.0.0.1`` and click the check mark. If you had entered websites of your own there, keep them and add these two, separated by commas.
+4. Reload the ActivityWatch page.
+
+If the time is still wrong, check the time zone of your computer. A browser extension that changes the time zone has the same effect; turn it off for ``localhost``.
+
 .. _macos-permissions:
 
 What macOS permissions does ActivityWatch need?
