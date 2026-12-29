@@ -29,7 +29,8 @@ Enable and configure notifications
 ----------------------------------
 
 1. Open **Settings > Notifications** in the ActivityWatch web interface.
-2. Switch **Enable notifications** on.
+2. Switch **Enable notifications** on. This setup uses a restart after saving,
+   not the tray toggle, to start the module.
 3. Use **Add alert**, then fill in its fields:
 
    * **Label:** a name that will help you recognize the reminder.
@@ -46,6 +47,9 @@ Enable and configure notifications
      **Goal (reached target)** for a target you want to reach.
 
 4. Remove any other alerts you do not want, then select **Save**.
+5. After saving, restart ActivityWatch to start notifications and load your
+   alerts. Do not click the tray toggle after saving the switch as on: on
+   Windows and Linux this can turn notifications off instead.
 
 Alerts are checked periodically, so a notification may not appear at the exact
 second a threshold is reached. The notification informs you; you decide what
@@ -57,9 +61,12 @@ Start or stop desktop notifications
 On desktop, **Save** stores your settings. It does not itself start or stop the
 notification module.
 
-To start immediately, use **Enable notifications** in ActivityWatch's tray
-menu instead of the web-interface switch. Alternatively, save the enabled
-setting and restart ActivityWatch. Use the tray control to stop desktop
+If you followed the setup steps above, you have already restarted
+ActivityWatch; do not also click the tray toggle to enable notifications.
+
+As an alternative when you have not saved the web-interface switch as on,
+use **Enable notifications** in ActivityWatch's tray menu to start the module
+without restarting ActivityWatch. Use the tray control to stop desktop
 notifications immediately. Saving a disabled setting prevents them from
 starting with ActivityWatch next time.
 
