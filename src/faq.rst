@@ -114,6 +114,27 @@ The one exception is the optional, separately installed `aw-import-screentime <h
 Apple has said that future macOS versions will only grant Full Disk Access with "very explicit user action", so expect an extra confirmation step there.
 You can revoke the permission again at any time in *System Settings → Privacy & Security → Full Disk Access*.
 
+.. _antivirus-warning:
+
+Why does Windows or my antivirus say that ActivityWatch is a virus?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+It is most likely a false alarm. The Windows programs are not signed yet, and they check which window is in front and whether you are using the mouse and keyboard. Antivirus programs often treat that combination as suspicious. A name that ends in ``!ml``, such as ``Trojan:Win32/Wacatac.B!ml`` from Microsoft Defender, means that a machine-learning model made a guess, not that a known virus was found.
+
+Before you run a flagged file, check that your download is the one we published:
+
+1. Download ActivityWatch only from our `releases on GitHub <https://github.com/ActivityWatch/activitywatch/releases>`__, and keep the installer or zip file.
+2. If the antivirus has removed the download itself, restore it first (see below), but don't open it yet.
+3. In PowerShell, in the folder with the download, run this with the name of your file::
+
+       Get-FileHash .\activitywatch-v0.14.6-windows-x86_64-setup.exe
+
+4. Compare the result with the ``sha256`` value next to the same file on the release page, under *Assets*. Capital and small letters don't matter. If the values differ, delete the file without opening it. Old releases have no such value; download the latest one instead.
+
+To restore a file in Microsoft Defender, open *Windows Security → Virus & threat protection → Protection history*, select the entry and choose *Restore*. The check above covers your download, not programs that were already installed. If Defender took one of those, such as ``aw-qt.exe``, don't restore it: install ActivityWatch again from a download you have checked, and restore the program only if Defender takes it from that new installation. On a work computer, ask your IT department.
+
+You can also `report the false alarm to Microsoft <https://www.microsoft.com/en-us/wdsi/filesubmission>`__, or to the maker of your antivirus program. A new release can set off the warning again. Signing the Windows programs should make this rarer; :issue:`632` tracks that.
+
 .. _wayland:
 
 Why is the active window logged as "unknown" when using Wayland?
