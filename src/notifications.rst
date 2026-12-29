@@ -7,9 +7,9 @@ you make a decision, then adjust it to fit your day.
 
 .. note::
 
-   Availability depends on your installed version and desktop package. Older
-   versions may lack the Notifications settings, tray control, or running-status
-   indicator described here. See :doc:`updating` if a control is missing.
+   This guide describes the released v0.14.6 desktop package. Its Notifications
+   settings configure alerts, but do not start or stop the desktop module.
+   Controls added in later development builds are not covered here.
 
 Choose a useful first reminder
 ------------------------------
@@ -39,8 +39,9 @@ Enable and configure notifications
    * **Thresholds:** positive whole minutes. Start with one number, such as
      ``30``. You can enter several separated by commas, such as ``30, 60``;
      each threshold can trigger a notification as accumulated time crosses it.
-     The minutes count the category's total active time today. The count starts
-     again at the **Start of day** set in **Settings** (04:00 by default).
+     The minutes count the category's total active time today. In v0.14.6,
+     aw-notify's daily count resets at 04:00 local time. It does not follow
+     the **Start of day** setting in the web interface.
    * **Type:** choose **Warning (exceeded limit)** for a limit or
      **Goal (reached target)** for a target you want to reach.
 
@@ -57,14 +58,26 @@ On desktop, **Save** stores your settings. It does not itself start or stop the
 notification module.
 
 To start immediately, use **Enable notifications** in ActivityWatch's tray
-menu. Alternatively, save the enabled setting and restart ActivityWatch. Use
-the tray control to stop desktop notifications immediately. Saving a disabled
-setting prevents them from starting with ActivityWatch next time.
+menu instead of the web-interface switch. Alternatively, save the enabled
+setting and restart ActivityWatch. Use the tray control to stop desktop
+notifications immediately. Saving a disabled setting prevents them from
+starting with ActivityWatch next time.
 
-The **Desktop notifications** switches control hourly check-ins, new-day
-greetings, server status notifications, and productivity scores. Enable only
-the ones you want. Restart the notification module after saving changes to
-these desktop options; restarting ActivityWatch also does this.
+.. warning::
+
+   In aw-qt on Windows and Linux, the tray menu re-reads the saved enabled
+   setting when it opens. After you save the web-interface switch as on,
+   clicking the tray item can turn notifications off rather than start the
+   module. To enable them, use the tray item instead of the switch, or restart
+   ActivityWatch after saving the switch as on.
+
+After changing alerts and selecting **Save**, restart the notification module
+for the changes to take effect. Restarting ActivityWatch also does this.
+
+In v0.14.6, all four types are on by default: hourly check-ins, new-day
+greetings, server status notifications, and productivity scores. There are
+no switches for individual desktop notification types in this release's web
+interface.
 
 Android posts its own notifications and does not use this desktop module or
 its tray control.
@@ -72,29 +85,22 @@ its tray control.
 Check whether the desktop module is running
 -------------------------------------------
 
-Versions with a running-status indicator show it below the enabled setting.
-The indicator updates periodically while you have this page open:
+v0.14.6 has no running-status indicator in the web interface. Saving the
+enabled setting is not confirmation that the module is running. Use the tray
+control as described above, or restart ActivityWatch after saving the enabled
+setting. Updating to v0.14.6 does not add a running-status indicator.
 
-* **Running:** the notification module has reported activity recently.
-* **Not reported in the last 30 seconds:** it has reported before, but its
-  latest report is stale. Start it from the tray or restart ActivityWatch.
-* **Not reported to this server yet:** no report is available. Saving the
-  enabled setting alone does not start the module; use the tray control or
-  restart ActivityWatch.
-
-This status describes reports received by the ActivityWatch server you are
-viewing. It does not confirm that your operating system displayed a
-notification. If the status is running but you see no alerts, check your
-operating system's notification settings and that your chosen category is
-accumulating time. Android does not show this desktop running-status indicator.
+If you see no alerts, check your operating system's notification settings and
+that your chosen category is accumulating time. These checks do not confirm
+that your operating system displayed a notification.
 
 Keep the reminders useful
 -------------------------
 
 After a few days, review whether the reminder helped you act on your intention.
 If you repeatedly dismiss it, change the threshold, choose a more relevant
-category, or remove the alert. You can also turn off the extra desktop
-notification types to reduce interruptions.
+category, or remove the alert. Remember to save and restart the notification
+module after changing alerts.
 
 An alert you no longer need is safe to remove. You can continue reviewing your
 activity without notifications and add a reminder again when you have a clear
