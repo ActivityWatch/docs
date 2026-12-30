@@ -330,7 +330,7 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
        sqlite3 restored.db "ATTACH 'backup.db' AS old;" "INSERT OR IGNORE INTO buckets (id, name, type, client, hostname, created) SELECT id, name, type, client, hostname, created FROM old.buckets;"
 
-   Without an older copy, keep both ``restored.db`` and the original file: the events are still in them. In the classic version, use ``eventmodel``, ``bucket_id``, ``key`` and ``bucketmodel`` instead of ``events``, ``bucketrow``, ``id`` and ``buckets``. The columns to name there are ``key, id, created, name, type, client, hostname``.
+   Without an older copy, or if the number still isn't ``0`` because the copy is older than some buckets, keep both ``restored.db`` and the original file: the events are still in them. In the classic version, use ``eventmodel``, ``bucket_id``, ``key`` and ``bucketmodel`` instead of ``events``, ``bucketrow``, ``id`` and ``buckets``. If you have to name the columns there, use exactly ``key, id, created, name, type, client, hostname`` in both places.
 
 6. ``.dump`` does not copy the schema version. Check it on the new file with ``sqlite3 restored.db 'PRAGMA user_version;'``, and if it prints ``0``, set it to the number from step 3::
 
