@@ -10,19 +10,32 @@ There is no perfect filter, since what someone considers exceptionally sensitive
 Leave out window titles or apps
 -------------------------------
 
-``aw-watcher-window`` can leave out windows before anything is stored. This works with both :doc:`servers <../server-compare>`. Open the config folder from the tray menu, then ``aw-watcher-window/aw-watcher-window.toml``, and set what you need under ``[aw-watcher-window]``:
+``aw-watcher-window`` can leave out windows before anything is stored. This works with both :doc:`servers <../server-compare>`. Open the config folder from the tray menu, then ``aw-watcher-window/aw-watcher-window.toml``, and set what you need:
 
 .. code-block:: toml
 
     [aw-watcher-window]
-    exclude_titles = ["incognito", "private browsing", "my bank"]
+    exclude_titles = ["private browsing", "inprivate", "my bank"]
     exclude_apps = ["KeePassXC"]
 
 - ``exclude_titles``: a window whose title matches one of these is stored with the title ``excluded``. The app name is kept.
 - ``exclude_apps``: a window of an app that matches one of these is not stored at all.
 - ``exclude_title = true``: no window title is stored, only app names.
 
-The entries are regular expressions, and upper and lower case don't matter. Restart ActivityWatch afterwards. On Linux with Wayland, and in the Tauri app on Linux, ``aw-awatcher`` records the windows instead and doesn't read this file; see `its own filters <https://github.com/2e3s/awatcher#filters>`_.
+The file already has the heading ``[aw-watcher-window]`` and these lines, with a ``#`` in front. Change them there and remove the ``#``. If a line is missing, because the file is from an older version, add it below the heading. Don't add the heading a second time: the watcher can't start with it.
+
+Upper and lower case don't matter, and a part of the name is enough. The entries are regular expressions, so put a backslash before characters like ``+``, ``*``, ``(`` and ``)``, and use single quotes: ``exclude_apps = ['notepad\+\+']``.
+
+Restart ActivityWatch afterwards. If it then says "Module aw-watcher-window quit unexpectedly", it can't read the file, and **no windows are recorded** until you correct it.
+
+To leave out the lock screen, add ``loginwindow`` (macOS) or ``LockApp`` (Windows) to the same list: ``exclude_apps = ["KeePassXC", "LockApp"]``. Don't write a second ``exclude_apps`` line, the watcher can't start with that either.
+
+On Linux with Wayland, and in the Tauri app on Linux, ``aw-awatcher`` records the windows instead and doesn't read this file; see `its own filters <https://github.com/2e3s/awatcher#filters>`_.
+
+Hide something, but keep recording it
+-------------------------------------
+
+To keep an app out of the charts only, make a :doc:`category <categorization>` for it. Then open **Activity → Filters** and choose it under **Hide categories**. It is left out of the lists and the total time, on every day you look at, until you remove it there.
 
 .. _privacy-filters:
 
@@ -39,7 +52,24 @@ The rules only affect new events. What was stored before stays until you delete 
 Private browser windows
 -----------------------
 
-Browsers don't run extensions in private windows unless you allow it, so the browser extension doesn't see them. The window watcher does see the window's title, which contains the title of the page. Exclude it with ``exclude_titles`` as shown above; the words in the title depend on the browser and its language.
+Browsers don't run extensions in private windows unless you allow it, so the browser extension doesn't see them. The window watcher still records the title of the window, and that contains the title of the page. How to keep it out depends on the browser:
+
+- **Firefox** writes "Private Browsing" into the title of a private window, in the language of the browser. **Edge** writes "[InPrivate]". Both can be excluded with ``exclude_titles`` as shown above.
+- **Chrome** on Windows and Linux doesn't mark the title, so no rule can tell a private window from a normal one. ``"incognito"`` matches only the empty new tab, not the pages you open. Give the window a fixed name instead, see below.
+- **Chrome on macOS**: nothing to do, ``aw-watcher-window`` recognizes private windows and stores neither the app nor the title.
+- **Safari**: private windows can't be recognized.
+
+To give private windows in Chrome a fixed name, open them from a shortcut with two options. On Windows, copy your Chrome shortcut, open its **Properties**, and add this at the end of **Target**, after a space:
+
+.. code-block:: none
+
+    --incognito --window-name="Private window"
+
+On Linux, the command is ``google-chrome --incognito --window-name="Private window"``.
+
+ActivityWatch then stores the title "Private window", whatever page is open. This works while other Chrome windows are open, too. Only that window has the name: one that you open with :kbd:`Ctrl+Shift+N` is recorded with its page titles.
+
+To check your browser, open a page in a private window, wait a few seconds, and look at the **Timeline**.
 
 Remove what is already stored
 -----------------------------
