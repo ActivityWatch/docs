@@ -32,7 +32,7 @@ When an API key is set, every request to ``/api/*`` (except ``GET /api/0/info``)
 Things to keep in mind:
 
 - Authentication is disabled by default on desktop, so existing setups keep working unchanged.
-- ``aw-server`` (Python) supports it since v0.14.1, with ``api_key`` under ``[server.auth]`` in ``aw-server/aw-server.toml``. Put the same key into ``aw-server-rust/config.toml`` too, under ``[auth]``: up to v0.14.6 all bundled watchers look for it only there, and on Wayland ``aw-awatcher`` still does in later versions. Without it they fail with ``401`` and record nothing.
+- ``aw-server`` (Python) supports it since v0.14.1, with ``api_key`` under ``[server.auth]`` in ``aw-server/aw-server.toml``. Up to v0.14.6, the bundled watchers look for the key only in ``aw-server-rust/config.toml``, so put the same key there too, under ``[auth]``. Without it they fail with ``401`` and record nothing.
 - On Windows, the bundled watchers up to v0.14.6 look for the key one folder further down than ``aw-server-rust`` does. With either server, also create ``%LOCALAPPDATA%\activitywatch\activitywatch\aw-server-rust\config.toml`` with the same key under ``[auth]``, or they fail with ``401`` and record nothing.
 - Every client must send the key. The bundled watchers and ``aw-sync`` read it from the server config on the same computer, ``aw-client-rust`` accepts one via ``AwClient::new_with_api_key``, and the browser extension has a field "API Key" in its settings. Other clients, and watchers that record to a server on another computer, may not support it yet and will fail with ``401``.
 - The key protects the API, not the data at rest: anything that can read the config file or the database file can still access your data.
