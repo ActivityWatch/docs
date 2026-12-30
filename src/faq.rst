@@ -318,6 +318,16 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
    If it prints ``0`` or ``no such table``, the rebuild failed. Keep the original file.
 
+   Then check that ActivityWatch can show them. This prints how many events belong to a bucket that is missing::
+
+       sqlite3 restored.db "SELECT count(*) FROM events WHERE bucketrow NOT IN (SELECT id FROM buckets);"
+
+   It should print ``0``. If it doesn't, the list of buckets was on a damaged page, and ActivityWatch would start without an error but not show those events. If you have an older copy of the same ``sqlite.db``, called ``backup.db`` here, take the list from there before you start ActivityWatch, and check again::
+
+       sqlite3 restored.db "ATTACH 'backup.db' AS old;" "INSERT OR IGNORE INTO buckets SELECT * FROM old.buckets;"
+
+   Without an older copy, keep both ``restored.db`` and the original file: the events are still in them. In the classic version, use ``eventmodel``, ``bucket_id``, ``key`` and ``bucketmodel`` instead of ``events``, ``bucketrow``, ``id`` and ``buckets``.
+
 6. ``.dump`` does not copy the schema version. Check it on the new file with ``sqlite3 restored.db 'PRAGMA user_version;'``, and if it prints ``0``, set it to the number from step 3::
 
        sqlite3 restored.db 'PRAGMA user_version = N;'
@@ -326,7 +336,7 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
 7. Move the damaged ``sqlite.db`` (and its ``-wal``/``-shm`` files) out of the way, rename ``restored.db`` to ``sqlite.db``, and start ActivityWatch again.
 
-Events that sat on damaged pages are lost; everything else comes back. Background and reports: `aw-server#89 <https://github.com/ActivityWatch/aw-server/issues/89>`_.
+Events that sat on damaged pages are lost; if step 5 found no problem, everything else comes back. Background and reports: `aw-server#89 <https://github.com/ActivityWatch/aw-server/issues/89>`_.
 
 ..
     What happens when my computer is off or asleep?
