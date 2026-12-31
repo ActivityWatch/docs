@@ -60,6 +60,40 @@ Known issues:
 - Not possible with ActivityWatch for Android, as it does not use the REST API to report events.
 - You can't have web watchers from multiple machines stored on the same server (non-unique bucket IDs, no hostname/device ID set)
 
+The dashboard behind nginx
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If you only want to open your own dashboard from another device, you don't have to open the server to the network. Leave it on ``localhost`` and let nginx on the same machine add what it lacks: HTTPS and a password.
+
+.. code-block:: nginx
+
+    server {
+        listen 443 ssl;
+        server_name aw.example.com;
+        ssl_certificate     /path/to/cert.pem;
+        ssl_certificate_key /path/to/key.pem;
+
+        location / {
+            auth_basic           "ActivityWatch";
+            auth_basic_user_file /path/to/aw.htpasswd;
+            proxy_pass           http://127.0.0.1:5600;
+        }
+    }
+
+Don't leave out the password: without it, anyone who finds the address can read, change and delete all your data.
+
+With aw-server-rust (which the Tauri version uses), also add the address at the top of ``aw-server-rust/config.toml`` and restart ActivityWatch. If the file already has a ``cors`` line, add the address to its list instead of writing a second line. Without the address the pages open but show no data::
+
+    cors = ["https://aw.example.com"]    # with the port, if it isn't 443
+
+If you have set an API key (see :doc:`security`), nginx has to send it, or the pages open but show no data. Add this line below ``proxy_pass``, with your key:
+
+.. code-block:: nginx
+
+    proxy_set_header Authorization "Bearer your-secret-key-here";
+
+Use a name of its own, as above. Under a path, such as ``https://example.com/activitywatch/``, the dashboard is a blank page in v0.14.6 and earlier.
+
 Opening the server to the network
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
