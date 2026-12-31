@@ -77,4 +77,28 @@ Remove what is already stored
 - Open **Data** in the web interface, open the bucket, and edit or delete single events. Deleting a bucket there removes all its events.
 - For many events, use the ``redact_sensitive.py`` example in :gh-aw:`aw-client` (https://github.com/ActivityWatch/aw-client/tree/master/examples). As it is, it talks to a server in testing mode and only shows what it would change. Remove ``testing=True`` in the script to use your real data, and add ``--wet`` to the command to make the changes. Export your data first.
 
+.. _deleted-text-on-disk:
+
+Remove deleted text from the disk, too
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+What you delete is gone from the web interface at once. In v0.14.6 and earlier, its text can still be found in the database file with a text editor, until new events happen to overwrite it. Updating ActivityWatch doesn't remove it either. If it has to be gone:
+
+1. Delete the events or buckets as described above, then quit ActivityWatch from the tray icon.
+2. Get the ``sqlite3`` program from `sqlite.org <https://sqlite.org/download.html>`__ ("Precompiled Binaries", ``sqlite-tools``).
+3. In the :ref:`data directory <data-directory>`, open a terminal in the folder of your server and rewrite the database file.
+
+   Classic version, folder ``aw-server``::
+
+       sqlite3 peewee-sqlite.v2.db VACUUM
+
+   Tauri version, or if you :doc:`switched <../migrating>` to ``aw-server-rust``, folder ``aw-server-rust``::
+
+       sqlite3 sqlite.db VACUUM
+
+   Check that the file is there first: with a wrong name or in the wrong folder, ``sqlite3`` makes a new, empty file and prints no error. On Windows, put ``sqlite3.exe`` into the same folder and write ``.\sqlite3`` instead of ``sqlite3``. Your other events stay. While it runs, it can need up to twice the size of the file as free space.
+4. The watchers keep copies of what they have sent. Delete the folder ``queued`` in ``aw-client``, which is in the data directory as well. The watchers make a new one. Only what they hadn't sent yet is lost, normally a few seconds.
+
+Exports, backups, and copies on other computers are not changed by this.
+
 For a short break, you can also :doc:`pause logging <pausing-logging>`.
