@@ -34,25 +34,61 @@ The automatic import only runs when the aw-server-rust database is first created
 
 The same happens if the first import is cut off, for example by a shutdown, a crash or a full disk. As of v0.14.5 the next start does not try again, and the web UI shows an empty or incomplete history without saying why. Your old database is not changed, so free up disk space if needed and run the import by hand (see `Running the import manually`_). This applies to the Tauri app too: it has no ``--import-legacy`` option of its own, but it uses the same database, so quit it and run ``aw-server-rust --import-legacy`` from the classic download.
 
-Settings and categories are not imported
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. _settings-and-categories-are-not-imported:
+
+Settings and categories
+^^^^^^^^^^^^^^^^^^^^^^^
 
 As of v0.14.5 the import only carries over buckets and events. The settings of the web UI, which include your categories (the ``classes`` setting), the start of day and week, and the landing page, are not imported: aw-server-rust starts with the defaults. The server log does not mention this.
 
+Newer development builds also import the Python server's ``settings.json`` after a successful legacy database import, but only if the Rust datastore has no settings of its own. This applies to the Tauri app when it includes that server change. It does not backfill settings in an already-migrated datastore that has its own settings. Upgrading alone will not bring those settings back, and re-running ``--import-legacy`` does not replace existing settings either.
+
 A custom port set in ``aw-server.toml`` is not taken over either: aw-server-rust and the Tauri app listen on 5600 until you set ``port`` in their own ``config.toml`` (in the ``aw-server-rust`` or ``aw-tauri`` folder of the config :doc:`directories`). Watchers and extensions that point at your old port record nothing until then.
 
-To take them along, export your categories first (in the web UI under Settings, "Categorization": Export, then Import on the new server), or copy all settings over with the commands below while the new server is running. The old settings are kept in ``settings.json`` in the ``aw-server`` folder of the config :doc:`directories`; this example is for Linux and needs ``jq`` and ``curl``:
+To restore categories deliberately, export them from the old server (Settings, "Categorization": Export), then Import on the new server. First export the new server's categories too, so you can undo the replacement. Category import is a choice to replace categories; it does not restore other settings, such as privacy filters. Reapply those separately in Settings.
+
+Alternatively, the following Python 3 example restores only settings that are missing from the new server. Review the old ``settings.json`` first, removing any keys you do not want to restore from a copy of the file, and point ``source`` at that copy. The example uses the Linux config :doc:`directories`; adjust the path and port for your installation. It saves the new server's current settings to a private backup file in the working directory before writing anything. Existing keys, including keys whose value is ``null``, are left alone. If any category key already exists, all category keys are left alone to avoid mixing two category configurations.
+
+Keep the new server running, but close its settings editors, including any native dashboard, and avoid other clients changing settings until the copy finishes. The API has separate reads and writes, not an atomic "write only if missing" operation. A concurrent writer could otherwise be overwritten. If a request fails, the command stops; earlier successful writes remain. Keep both the source and backup files, and check Settings afterwards. For servers with API-key authentication enabled, see :doc:`security` before making API requests.
 
 .. code-block:: sh
 
-    f=~/.config/activitywatch/aw-server/settings.json
-    port=5600  # the port of the new server, if you changed it
-    for key in $(jq -r 'keys[]' "$f"); do
-      jq -c --arg k "$key" '.[$k]' "$f" |
-        curl -sS --fail -X POST -H 'Content-Type: application/json' --data-binary @- \
-          "http://localhost:$port/api/0/settings/$key" ||
-        { echo "Stopped: could not copy the setting '$key'"; break; }
-    done
+    python3 - <<'PY'
+    import json
+    import os
+    from pathlib import Path
+    import tempfile
+    from urllib.parse import quote
+    from urllib.request import build_opener, ProxyHandler, Request
+
+    source = Path("~/.config/activitywatch/aw-server/settings.json").expanduser()
+    base = "http://127.0.0.1:5600/api/0/settings"
+    http = build_opener(ProxyHandler({}))  # local settings never use an HTTP proxy
+    old = json.loads(source.read_text())
+    with http.open(base, timeout=10) as response:
+        current = json.load(response)
+    if not isinstance(old, dict) or not isinstance(current, dict):
+        raise ValueError("Both settings documents must be JSON objects")
+    fd, backup = tempfile.mkstemp(prefix="aw-settings-before-", suffix=".json", dir=".")
+    with os.fdopen(fd, "w") as output:
+        json.dump(current, output, indent=2)
+    print("Current settings backed up to", backup)
+    category_keys = {"classes", "category_sets", "active_set_ids"}
+    keep_categories = bool(category_keys.intersection(current))
+    for key, value in old.items():
+        if key in current or (key in category_keys and keep_categories):
+            print("Kept existing setting:", key)
+            continue
+        request = Request(
+            base + "/" + quote(key, safe=""),
+            data=json.dumps(value).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with http.open(request, timeout=10):
+            pass
+        print("Restored missing setting:", key)
+    PY
 
 Running the import manually
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
