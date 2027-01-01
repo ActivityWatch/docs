@@ -290,6 +290,48 @@ Basic Raw Event Access
         print(f"Data: {event.data}")
 
 
+.. _change-events:
+
+Changing Events
+---------------
+
+To change an event, get it from the server, edit it, and give it back to ``insert_event``. It still has its ``id``,
+so it replaces the old one. **Export your data first**: there is no undo.
+
+This changes a word in the titles of the last 1,000 window events:
+
+.. code-block:: python
+
+    from aw_client import ActivityWatchClient
+
+    client = ActivityWatchClient("my-title-editor")
+    bucket_id = "aw-watcher-window_" + client.client_hostname
+
+    for event in client.get_events(bucket_id, limit=1000):
+        title = event.data.get("title", "")
+        if "Project X" in title:
+            event.data["title"] = title.replace("Project X", "Work")
+            client.insert_event(bucket_id, event)
+
+If the window is still open, ActivityWatch goes on recording it with its old title. Run the script again later.
+
+Start and Stop a Stopwatch
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A running stopwatch is an event with ``"running": true`` in the bucket ``aw-stopwatch``. To stop it, change that
+same event: set ``running`` to ``false`` and ``duration`` to the time since it started. Sending a new event
+with ``"running": false`` doesn't stop anything; it adds an entry without a label.
+
+.. literalinclude:: stopwatch.py
+    :language: python
+
+Timers that you start this way can be stopped on the Stopwatch page, and the other way around. Reload the page
+to see what the script did.
+
+.. note::
+    Give each of your programs its own name in ``ActivityWatchClient("...")``. While one is running, a second one
+    with the same name stops with "Another instance is already running, quitting."
+
 Exporting Data
 --------------
 

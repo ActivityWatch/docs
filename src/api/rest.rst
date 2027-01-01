@@ -145,6 +145,35 @@ while the Python server accepts it, so a client tested only against the Python s
 
 Status codes: ``200``, ``404`` if the bucket does not exist, ``422`` for an invalid body (aw-server-rust).
 
+Change an event
+^^^^^^^^^^^^^^^
+
+.. code-block:: shell
+
+    POST /api/0/buckets/<bucket_id>/events
+
+The same request as for creating events. An event that has an ``id`` replaces the stored one with that id:
+
+.. code-block:: json
+
+    [{
+      "id": 7,
+      "timestamp": "2026-10-01T10:00:00Z",
+      "duration": 1800,
+      "data": {"running": false, "label": "Write the report"}
+    }]
+
+Get the event first, change what you want, and send **all of it** back. What you leave out is not kept:
+``data`` is replaced as a whole, and without a ``timestamp`` aw-server-rust answers ``422``, while the Python server
+moves the event to the current time.
+
+If no event has that id, for example because it was deleted in the meantime, aw-server-rust stores the event under it.
+The Python server up to v0.14.6 answers ``200`` as well, but stores nothing.
+An id that belongs to another bucket is refused (``400`` on aw-server-rust, ``500`` on the Python server in v0.14.6).
+
+With the Python client, this is ``insert_event`` with an event that you got from ``get_events``.
+:ref:`change-events` has two examples.
+
 Count events
 ^^^^^^^^^^^^
 
