@@ -16,9 +16,9 @@
 
   // Only count the time you were at the computer.
   const queryFor = host => `
-    afk = flood(query_bucket(find_bucket("aw-watcher-afk_${host}")));
+    afk = flood(query_bucket(find_bucket("aw-watcher-afk_", "${host}")));
     active = filter_keyvals(afk, "status", ["not-afk"]);
-    windows = flood(query_bucket(find_bucket("aw-watcher-window_${host}")));
+    windows = flood(query_bucket(find_bucket("aw-watcher-window_", "${host}")));
     windows = filter_period_intersect(windows, active);
     apps = merge_events_by_keys(windows, ["app"]);
     RETURN = limit_events(sort_by_duration(apps), 20);`;
