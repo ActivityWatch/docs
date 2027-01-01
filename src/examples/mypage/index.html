@@ -7,17 +7,15 @@
 
 <script>
   // The dashboard adds ?hostname=...&start=...&end=... when it shows this page.
-  // Opened on its own, the page shows today, from midnight.
+  // Opened on its own, the page shows this computer and today, from midnight.
   const params = new URLSearchParams(location.search);
   const midnight = new Date();
   midnight.setHours(0, 0, 0, 0);
   const start = new Date(params.get('start') || midnight);
   const end = new Date(params.get('end') || Date.now());
 
-  const host = params.get('hostname') || '';
-
   // Only count the time you were at the computer.
-  const query = `
+  const queryFor = host => `
     afk = flood(query_bucket(find_bucket("aw-watcher-afk_${host}")));
     active = filter_keyvals(afk, "status", ["not-afk"]);
     windows = flood(query_bucket(find_bucket("aw-watcher-window_${host}")));
@@ -26,11 +24,12 @@
     RETURN = limit_events(sort_by_duration(apps), 20);`;
 
   async function show() {
+    const host = params.get('hostname') || (await (await fetch('/api/0/info')).json()).hostname;
     const response = await fetch('/api/0/query/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        query: [query],
+        query: [queryFor(host)],
         timeperiods: [`${start.toISOString()}/${end.toISOString()}`],
       }),
     });
