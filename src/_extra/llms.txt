@@ -1,0 +1,50 @@
+# ActivityWatch documentation
+
+> Documentation for ActivityWatch, a free and open-source (MPL-2.0) automated time tracker for Windows, macOS, Linux and Android. Watchers record activity, such as the active window, and a server on the same device stores it.
+
+- Data stays on the device unless the user sets up sync. There is no ActivityWatch account or cloud.
+- Recorded data is sensitive: window titles and addresses can hold private information. Before you give any of it to a model, reduce it to a short summary and let the user review it. See "ActivityWatch with agents and AI" below.
+- ActivityWatch is for tracking one's own time. Setups that monitor employees or other people are not supported.
+- These pages describe the latest version. General information and downloads: https://activitywatch.net/llms.txt
+
+## Using ActivityWatch
+
+- [Introduction](https://docs.activitywatch.net/en/latest/introduction.html): what ActivityWatch is and what it consists of
+- [Getting started](https://docs.activitywatch.net/en/latest/getting-started.html): system requirements, installation, autostart
+- [Features](https://docs.activitywatch.net/en/latest/features.html): web UI, categories, filtering, exporting data, pausing
+- [Watchers](https://docs.activitywatch.net/en/latest/watchers.html): everything that can record data: window, AFK, browser, editor and media watchers
+- [Importers](https://docs.activitywatch.net/en/latest/importers.html): bring in data from other sources
+- [Syncing](https://docs.activitywatch.net/en/latest/syncing.html): see several devices together through a shared folder; setup and limitations
+- [FAQ](https://docs.activitywatch.net/en/latest/faq.html): privacy, accuracy, permissions, antivirus warnings, missing or wrong time
+- [Running on GNOME](https://docs.activitywatch.net/en/latest/running-on-gnome.html): tray icon and Wayland
+- [Configuration](https://docs.activitywatch.net/en/latest/configuration.html): config files of the server, client and default watchers
+- [Directories](https://docs.activitywatch.net/en/latest/directories.html): where data, config and logs are stored on each platform
+- [New computer](https://docs.activitywatch.net/en/latest/new-computer.html): move your data to another computer
+- [Updating](https://docs.activitywatch.net/en/latest/updating.html)
+- [Uninstalling](https://docs.activitywatch.net/en/latest/uninstalling.html)
+- [Remote server](https://docs.activitywatch.net/en/latest/remote-server.html): why one central server for several machines is not supported
+
+## Using the data and building on it
+
+- [ActivityWatch with agents and AI](https://docs.activitywatch.net/en/latest/examples/agents-and-ai.html): the recommended way to give a model access to this data
+- [Working with data](https://docs.activitywatch.net/en/latest/examples/working-with-data.html): get your data out and query it
+- [Data model](https://docs.activitywatch.net/en/latest/buckets-and-events.html): buckets, events and heartbeats
+- [REST API](https://docs.activitywatch.net/en/latest/api/rest.html): the local HTTP API, by default on localhost
+- [Python API](https://docs.activitywatch.net/en/latest/api/python.html): reference for aw_core, aw_client and aw_server
+- [Examples](https://docs.activitywatch.net/en/latest/examples.html): queries and custom watchers
+- [Security](https://docs.activitywatch.net/en/latest/security.html): API authentication and other considerations
+- [Architecture](https://docs.activitywatch.net/en/latest/architecture.html): how the parts fit together
+- [Server comparison](https://docs.activitywatch.net/en/latest/server-compare.html): aw-server (Python) and aw-server-rust
+- [Command line](https://docs.activitywatch.net/en/latest/cli.html): usage of the command line tools
+- [Installing from source](https://docs.activitywatch.net/en/latest/installing-from-source.html)
+
+## Research
+
+- [ActivityWatch in research](https://docs.activitywatch.net/en/latest/research/index.html): the Research Edition and instructions for participants
+- [Citing ActivityWatch](https://docs.activitywatch.net/en/latest/citing.html)
+
+## Optional
+
+- [Privacy policy](https://docs.activitywatch.net/en/latest/privacy.html)
+- [History](https://docs.activitywatch.net/en/latest/history.html)
+- [Changelog](https://docs.activitywatch.net/en/latest/changelog.html)
