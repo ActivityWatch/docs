@@ -361,7 +361,7 @@ You can build an HTML page that shows your ActivityWatch data the way you want i
 
 3. Restart ActivityWatch and open http://localhost:5600/pages/mypage/. After a change to the page, reloading it is enough.
 
-To see the page on the dashboard, open Activity, click *Edit view*, then *Add visualization*, and choose *Custom Visualization* from the menu of the new box. Replace the watcher name with ``mypage`` and save the view. The dashboard then tells the page which computer and which day to show.
+To see the page on the dashboard, open Activity, click *Edit view*, then *Add visualization*, and choose *Custom Visualization* from the menu of the new box. Replace the watcher name with ``mypage`` and save the view. The dashboard then tells the page which computer and which day to show. The box is small, so scroll in it to see the rest of a longer page.
 
 This is the whole file, to change as you like:
 
