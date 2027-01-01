@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>My page</title>
+<h1>Time per app</h1>
+<p id="status">Loading...</p>
+<table id="result"></table>
+
+<script>
+  // The dashboard adds ?hostname=...&start=...&end=... when it shows this page.
+  // Opened on its own, the page shows today, from midnight.
+  const params = new URLSearchParams(location.search);
+  const midnight = new Date();
+  midnight.setHours(0, 0, 0, 0);
+  const start = new Date(params.get('start') || midnight);
+  const end = new Date(params.get('end') || Date.now());
+
+  const host = params.get('hostname') || '';
+
+  // Only count the time you were at the computer.
+  const query = `
+    afk = flood(query_bucket(find_bucket("aw-watcher-afk_${host}")));
+    active = filter_keyvals(afk, "status", ["not-afk"]);
+    windows = flood(query_bucket(find_bucket("aw-watcher-window_${host}")));
+    windows = filter_period_intersect(windows, active);
+    apps = merge_events_by_keys(windows, ["app"]);
+    RETURN = limit_events(sort_by_duration(apps), 20);`;
+
+  async function show() {
+    const response = await fetch('/api/0/query/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: [query],
+        timeperiods: [`${start.toISOString()}/${end.toISOString()}`],
+      }),
+    });
+    if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
+
+    const [apps] = await response.json(); // one result per time period
+    for (const event of apps) {
+      const row = document.getElementById('result').insertRow();
+      row.insertCell().textContent = event.data.app;
+      row.insertCell().textContent = `${Math.round(event.duration / 60)} min`;
+    }
+    document.getElementById('status').textContent =
+      `${start.toLocaleString()} to ${end.toLocaleString()}`;
+  }
+
+  show().catch(error => {
+    document.getElementById('status').textContent = error;
+  });
+</script>

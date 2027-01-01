@@ -116,6 +116,8 @@ Custom watchers might not be supported by the default visualizations, but Activi
 - :gh:`Alwinator/aw-watcher-utilization`
 - :gh:`2e3s/aw-watcher-media-player`
 
+To make one yourself, see :ref:`own-page`.
+
 .. note::
 
    Looking for more than just watchers? Check out the `awesome-activitywatch <https://github.com/ActivityWatch/awesome-activitywatch>`_ list for more projects related to ActivityWatch.

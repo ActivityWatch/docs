@@ -332,6 +332,48 @@ to see what the script did.
     Give each of your programs its own name in ``ActivityWatchClient("...")``. While one is running, a second one
     with the same name stops with "Another instance is already running, quitting."
 
+.. _own-page:
+
+A Page of Your Own
+------------------
+
+You can build an HTML page that shows your ActivityWatch data the way you want it. Let ActivityWatch itself serve the page: then the page may ask for your data, and there is nothing to set up for CORS. Opened with a double-click or from another local server, the same page gets "blocked by CORS policy" or "Failed to fetch".
+
+1. Make a folder, for example ``mypage``, and save this file in it as ``index.html``: :download:`index.html <mypage/index.html>`. It lists the time per app.
+
+2. Tell the server where the folder is, in its config file (see :ref:`where to find it <config-directory>`). Write the full path, in single quotes. The folder has to exist.
+
+   With aw-server-python, which the standard version uses, in ``aw-server/aw-server.toml``:
+
+   .. code-block:: toml
+
+      [server.custom_static]
+      mypage = '/Users/me/mypage'
+
+   With aw-server-rust, which the Tauri version uses, in ``aw-server-rust/config.toml``:
+
+   .. code-block:: toml
+
+      [custom_static]
+      mypage = '/Users/me/mypage'
+
+   On Windows the path looks like ``'C:\Users\me\mypage'``. If the file already has an active line with the same ``[...]``, add yours below it instead of writing the section twice.
+
+3. Restart ActivityWatch and open http://localhost:5600/pages/mypage/. After a change to the page, reloading it is enough.
+
+To see the page on the dashboard, open Activity, click *Edit view*, then *Add visualization*, and choose *Custom Visualization* from the menu of the new box. Replace the watcher name with ``mypage`` and save the view. The dashboard then tells the page which computer and which day to show.
+
+This is the whole file, to change as you like:
+
+.. literalinclude:: mypage/index.html
+   :language: html
+
+If you have set an :doc:`API key </security>`, the page also has to send the header ``Authorization: Bearer <your key>``.
+
+.. note::
+
+   If you only want to see what another watcher recorded, such as the artists from aw-watcher-spotify, you don't need a page: add the visualization *Top Bucket Data*, and choose the bucket and the field.
+
 Exporting Data
 --------------
 
