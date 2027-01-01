@@ -2,7 +2,7 @@
 
 > Documentation for ActivityWatch, a free and open-source (MPL-2.0) automated time tracker for Windows, macOS, Linux and Android. Watchers record activity, such as the active window, and a server on the same device stores it.
 
-- Data stays on the device unless the user sets up sync. There is no ActivityWatch account or cloud.
+- Data stays on the device unless the user sets up sync, or uses the optional AI Summary with their own API key, which sends an overview of their activity to OpenAI or Anthropic. There is no ActivityWatch account or cloud.
 - Recorded data is sensitive: window titles and addresses can hold private information. Before you give any of it to a model, reduce it to a short summary and let the user review it. See "ActivityWatch with agents and AI" below.
 - ActivityWatch is for tracking one's own time. Setups that monitor employees or other people are not supported.
 - These pages describe the latest version. General information and downloads: https://activitywatch.net/llms.txt
