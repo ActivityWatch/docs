@@ -34,14 +34,16 @@ Checking dependencies
 You need:
 
 - `Git <https://git-scm.com/downloads>`_
-- `Python 3.9 <https://www.python.org/downloads/>`_, check with :code:`python3 -V` (required to build the core components)
+- `Python 3.9 to 3.12 <https://www.python.org/downloads/>`_, check with :code:`python3 -V` (required to build the core components). python.org offers a newer version first; with that the build stops.
 - `Poetry <https://python-poetry.org/docs/#installation>`_, check with :code:`poetry -V` (can be installed like this: :code:`python3 -m pip install poetry`)
 - `Node.js 20 or higher <https://www.npmjs.com/get-npm>`_, check with :code:`node -v` and :code:`npm -v` (required to build the web UI)
 - `Rust nightly <https://doc.rust-lang.org/cargo/getting-started/installation.html>`_ (nightly can be installed using :code:`rustup update`), check with :code:`rustc -V` and :code:`cargo -V` (for building aw-server-rust)
 
 **For Windows users:**
 
-- `gnuwin32 <http://gnuwin32.sourceforge.net/packages/make.htm>`_, to get the make command on Windows.
+- Run every command in this guide in **Git Bash**, which comes with Git. The build doesn't work in PowerShell or the Command Prompt.
+- If :code:`python3` isn't found, write :code:`python` instead.
+- `gnuwin32 <http://gnuwin32.sourceforge.net/packages/make.htm>`_, to get the make command on Windows. Its installer doesn't add it to your PATH. For the current Git Bash window, do that with :code:`export PATH="/c/Program Files (x86)/GnuWin32/bin:$PATH"`.
 - (optional) `7 Zip <https://www.7-zip.org/>`_, for packaging the zip.
 - (optional) `InnoSetup 6 <https://chocolatey.org/packages/InnoSetup>`_, for packaging the installer, can be installed using `Chocolatey <https://chocolatey.org/docs/installation>`_.
 
