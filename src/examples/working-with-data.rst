@@ -58,6 +58,29 @@ The easiest way to get canonical events is using the Python client:
     for event in events:
         print(f"{event['data']['app']}: {event['duration']:.0f} seconds")
 
+If this stops with ``TypeError: 'NoneType' object is not iterable``, you have never saved any categories,
+which version 0.5.15 of ``aw-client`` can't handle. In the web UI, go to **Settings → Categorization**, click
+**Restore defaults** and then **Save**. (**Save** alone stays grey until something has changed.)
+
+Time Spent in a Category
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Each of these events has its category in ``$category``, as a list from the top category down, for example
+``["Work", "Programming"]``. To get the total for a category with everything below it, add this to the
+script above:
+
+.. code-block:: python
+
+    category = ["Work"]
+    seconds = sum(
+        event["duration"]
+        for event in events
+        if event["data"]["$category"][: len(category)] == category
+    )
+    print(f"{' > '.join(category)}: {seconds / 3600:.2f} hours")
+
+For a subcategory, write the whole path: ``["Media", "Games"]``.
+
 Reference Implementations
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -122,7 +145,7 @@ Key Transform Functions
 Common query functions include:
 
 * ``query_bucket(bucket_id)`` - Get events from a bucket
-* ``filter_keyvals(events, key, values)`` - Filter events by data values
+* ``filter_keyvals(events, key, values)`` - Keep events whose value is exactly one of ``values``
 * ``filter_period_intersect(events1, events2)`` - Only keep overlapping time periods
 * ``merge_events_by_keys(events, keys)`` - Group events by specified keys
 * ``categorize(events, categories)`` - Apply category rules
@@ -136,7 +159,7 @@ Magic Variables
   undefined-variable error, so pass the category rules to ``categorize`` yourself.
 * ``find_bucket(pattern)`` - A server-side function that returns the first bucket id matching a pattern.
 
-Example using categories to filter work activities (run it from the web UI's Query page):
+Example that gives the time spent in each category (run it from the web UI's Query page):
 
 .. code-block:: javascript
 
@@ -145,8 +168,30 @@ Example using categories to filter work activities (run it from the web UI's Que
     not_afk = filter_keyvals(not_afk, "status", ["not-afk"]);
     events = filter_period_intersect(events, not_afk);
     events = categorize(events, __CATEGORIES__);
-    events = filter_keyvals(events, "$category", [["Work"]]);
+    events = merge_events_by_keys(events, ["$category"]);
     RETURN = sort_by_duration(events);
+
+Each row is one category, and subcategories have rows of their own. The app and title in a row belong to
+just one of its events.
+
+To keep only some categories, use ``filter_keyvals`` **and list every subcategory**. It compares the whole
+path, so ``[["Comms"]]`` alone leaves out ``Comms > Email`` without a warning:
+
+.. code-block:: javascript
+
+    events = flood(query_bucket(find_bucket("aw-watcher-window_")));
+    not_afk = flood(query_bucket(find_bucket("aw-watcher-afk_")));
+    not_afk = filter_keyvals(not_afk, "status", ["not-afk"]);
+    events = filter_period_intersect(events, not_afk);
+    events = categorize(events, __CATEGORIES__);
+    events = filter_keyvals(events, "$category", [["Comms"], ["Comms", "IM"], ["Comms", "Email"]]);
+    RETURN = sum_durations(events);
+
+The result is a number of seconds, shown under **Raw JSON**.
+
+.. note::
+    Categorize window events, not AFK events. Category rules look at the app and the title, which
+    AFK events don't have, so a query for a category finds nothing in them.
 
 Query Examples
 ~~~~~~~~~~~~~~
@@ -178,7 +223,8 @@ Complete Example
 ~~~~~~~~~~~~~~~~
 
 Here's a complete custom query for analyzing productivity. It counts only active (not-AFK) time,
-applies your categories, keeps the ``Work`` category and groups by application.
+applies your categories, keeps ``Work`` with its subcategories (these are the default ones, put in your own),
+and groups by application.
 Because it uses ``__CATEGORIES__``, run it from the web UI's Query page:
 
 .. code-block:: javascript
@@ -188,7 +234,15 @@ Because it uses ``__CATEGORIES__``, run it from the web UI's Query page:
     not_afk = filter_keyvals(not_afk, "status", ["not-afk"]);
     events = filter_period_intersect(events, not_afk);
     events = categorize(events, __CATEGORIES__);
-    events = filter_keyvals(events, "$category", [["Work"]]);
+    events = filter_keyvals(events, "$category", [
+        ["Work"],
+        ["Work", "Programming"],
+        ["Work", "Programming", "ActivityWatch"],
+        ["Work", "Image"],
+        ["Work", "Video"],
+        ["Work", "Audio"],
+        ["Work", "3D"]
+    ]);
     events = merge_events_by_keys(events, ["app"]);
     RETURN = sort_by_duration(events);
 

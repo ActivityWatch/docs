@@ -86,8 +86,9 @@ You can also use the Python client directly:
 
 If this stops with ``TypeError: 'NoneType' object is not iterable``, you have not
 saved any categories yet, which version 0.5.15 of ``aw-client`` can't handle.
-Save your categories once in the web UI under **Settings → Categorization**, or
-install the current version:
+In the web UI, go to **Settings → Categorization**, click **Restore defaults** and
+then **Save** (**Save** alone stays grey until something has changed). Or install
+the current version, whose default categories differ a little from the web UI's:
 
 .. code-block:: sh
 
