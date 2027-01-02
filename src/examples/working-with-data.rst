@@ -172,6 +172,7 @@ Magic Variables
   variable. Sent to ``/api/0/query/`` directly (for example via ``aw-client``), it fails with an
   undefined-variable error, so pass the category rules to ``categorize`` yourself.
 * ``find_bucket(pattern)`` - A server-side function that returns the first bucket id matching a pattern.
+  With data from several computers, name the one you mean: ``find_bucket("aw-watcher-window_", "my-laptop")``.
 
 Example that gives the time spent in each category (run it from the web UI's Query page):
 
@@ -254,6 +255,8 @@ Music behind another window doesn't count; the two lines with ``front`` see to t
 * **Another browser:** change the bucket and the app name. For several browsers, repeat the five lines in the
   middle for each. A bucket that doesn't exist stops the query with an error, so a program has to ask
   ``/api/0/buckets/`` first. The :ref:`sample page <own-page>` below does that, and has the app names of six browsers.
+* **Several computers:** if the server has data from more than one, add the computer's name to all three
+  ``find_bucket`` calls, like ``find_bucket("aw-watcher-window_", "my-laptop")``. Otherwise the query can mix them.
 * **Always active apps:** add these lines before ``RETURN``, with your own pattern instead of ``zoom``:
 
   .. code-block:: javascript
