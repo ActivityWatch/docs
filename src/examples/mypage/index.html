@@ -14,22 +14,48 @@
   const start = new Date(params.get('start') || midnight);
   const end = new Date(params.get('end') || Date.now());
 
-  // Only count the time you were at the computer.
-  const queryFor = host => `
-    afk = flood(query_bucket(find_bucket("aw-watcher-afk_", ${JSON.stringify(host)})));
-    active = filter_keyvals(afk, "status", ["not-afk"]);
-    windows = flood(query_bucket(find_bucket("aw-watcher-window_", ${JSON.stringify(host)})));
-    windows = filter_period_intersect(windows, active);
-    apps = merge_events_by_keys(windows, ["app"]);
-    RETURN = limit_events(sort_by_duration(apps), 20);`;
+  // Which window belongs to which browser. App names differ between systems, so these are patterns.
+  const BROWSERS = {
+    firefox: 'firefox|librewolf|waterfox',
+    chrome: '^(google[-_ ]?chrome|chrome|chromium)',
+    brave: 'brave',
+    edge: '^(microsoft[-_ ]?edge|msedge)',
+    vivaldi: 'vivaldi',
+    opera: 'opera',
+  };
+
+  // Only count the time you were at the computer: you used the keyboard or mouse,
+  // or the browser in front played sound (a video or a call, needs the browser extension).
+  function queryFor(host, buckets) {
+    let query = `
+      windows = flood(query_bucket(find_bucket("aw-watcher-window_", ${JSON.stringify(host)})));
+      active = flood(query_bucket(find_bucket("aw-watcher-afk_", ${JSON.stringify(host)})));
+      active = filter_keyvals(active, "status", ["not-afk"]);`;
+    for (const [name, pattern] of Object.entries(BROWSERS)) {
+      const bucket = buckets.find(b =>
+        b.type === 'web.tab.current' && b.hostname === host && b.id.startsWith(`aw-watcher-web-${name}`));
+      if (!bucket) continue;
+      query += `
+      sound = flood(query_bucket(${JSON.stringify(bucket.id)}));
+      sound = filter_keyvals(sound, "audible", [true]);
+      front = filter_keyvals_regex(windows, "app", "(?i)${pattern}");
+      sound = filter_period_intersect(sound, front);
+      active = period_union(active, sound);`;
+    }
+    return `${query}
+      windows = filter_period_intersect(windows, active);
+      apps = merge_events_by_keys(windows, ["app"]);
+      RETURN = limit_events(sort_by_duration(apps), 20);`;
+  }
 
   async function show() {
     const host = params.get('hostname') || (await (await fetch('/api/0/info')).json()).hostname;
+    const buckets = Object.values(await (await fetch('/api/0/buckets/')).json());
     const response = await fetch('/api/0/query/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        query: [queryFor(host)],
+        query: [queryFor(host, buckets)],
         timeperiods: [`${start.toISOString()}/${end.toISOString()}`],
       }),
     });
