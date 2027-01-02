@@ -13,8 +13,11 @@ Participant instructions — Android (Research Edition)
    because those are what change between releases.
 
    *Steps 4 and 5 were last checked on 2027-01-02, against a research build of v0.14.4b3 on
-   Android 14 and 16. The other steps were last reviewed on 2026-09-17, against
-   v0.14.0b5-research.*
+   Android 14 and 16, except for the Research Edition badge: that build did not show one.
+   The other steps were last reviewed on 2026-09-17, against v0.14.0b5-research.*
+
+   **Before you send out this page,** install the build for your study and check that it shows
+   the badge. Without it, step 4 sends every participant to you.
 
 The Android Research Edition is a separate build. It installs alongside a normal
 ActivityWatch installation without interfering with it: the Research Edition runs on port
@@ -45,9 +48,7 @@ it will prompt you automatically. If it does not, or if you prefer to enable it 
 
 **Android 7 or earlier:**
 
-1. Open **Settings** → **Security**.
-2. Enable **Unknown sources**.
-3. Confirm the warning dialog.
+The app cannot be installed. It needs Android 8 or newer. Contact your researcher.
 
 **Oculus / Meta Quest headsets:**
 
@@ -89,8 +90,8 @@ After opening the app:
 
 1. The app starts a background service and shows the dashboard.
 2. Check that the page says **Research Edition** at the top. If it says only "ActivityWatch"
-   without that badge, you may have opened the wrong app or the wrong port. Contact your
-   researcher.
+   without that badge, you may have opened the standard ActivityWatch app instead. Contact
+   your researcher.
 3. Leave the app running in the background for the duration of the study.
 4. Open the app once a week until the study ends. If your phone has stopped it, opening it
    lets it catch up on the last ten days. Anything older is lost.
@@ -151,13 +152,14 @@ A few things specific to the Android Research Edition:
 - **Sideloading on Oculus / Meta Quest requires Developer Mode** (see Step 1 above).
   If your study uses VR headsets, confirm with each participant that Developer Mode is on
   before the study period begins, not at export time.
-- **Three buckets is normal.** ``aw-watcher-android`` has the apps,
-  ``aw-watcher-android-screen`` the times the screen was on or off, and
-  ``aw-watcher-android-unlock`` the unlocks. There is no AFK bucket as on the desktop. A
-  participant who turns on the recording of web pages or media gets
+- **Three buckets is normal, or two on Android 8 and 9.** ``aw-watcher-android`` has the
+  apps, ``aw-watcher-android-screen`` the times the screen was on or off (Android 10 or
+  newer), and ``aw-watcher-android-unlock`` the unlocks. There is no AFK bucket as on the
+  desktop. A participant who turns on the recording of web pages or media gets
   ``aw-watcher-android-web`` or ``aw-watcher-android-media`` as well.
-- **The exported filename is fixed.** It cannot carry a participant number. Your upload
-  form needs a field or a per-participant link — the same constraint as the desktop export.
+- **Don't rely on the exported filename.** The app suggests ``aw-buckets-export.json`` for
+  everyone, but participants can change it while saving, and Android adds "(1)" if the name
+  is taken. Your upload form needs a field or a per-participant link.
 - **Battery optimisation and task-killer apps** are the most common reason for missing
   data on Android. Coach participants to add the app to the battery exemption list before
   the study period starts.
