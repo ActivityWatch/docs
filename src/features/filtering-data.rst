@@ -20,7 +20,7 @@ Leave out window titles or apps
 
 - ``exclude_titles``: a window whose title matches one of these is stored with the title ``excluded``. The app name is kept.
 - ``exclude_apps``: a window of an app that matches one of these is not stored at all.
-- ``exclude_title = true``: no window title is stored, only app names.
+- ``exclude_title = true``: no window title is stored, only app names. The browser extension doesn't read this file: it still stores the title and address of each page, unless you turn it off or remove it.
 
 The file already has the heading ``[aw-watcher-window]`` and these lines, with a ``#`` in front. Change them there and remove the ``#``. If a line is missing, because the file is from an older version, add it below the heading. Don't add the heading a second time: the watcher can't start with it.
 
@@ -75,7 +75,15 @@ Remove what is already stored
 -----------------------------
 
 - Open **Data** in the web interface, open the bucket, and edit or delete single events. Deleting a bucket there removes all its events.
-- For many events, use the ``redact_sensitive.py`` example in :gh-aw:`aw-client` (https://github.com/ActivityWatch/aw-client/tree/master/examples). As it is, it talks to a server in testing mode and only shows what it would change. Remove ``testing=True`` in the script to use your real data, and add ``--wet`` to the command to make the changes. Export your data first.
+- For many events, use the script `redact_sensitive.py <https://github.com/ActivityWatch/aw-client/blob/master/examples/redact_sensitive.py>`__. It replaces text with ``REDACTED`` and keeps the times. It needs Python and ``pip install aw-client``, and ActivityWatch has to be running. It asks what to look for and only shows what it would change; add ``--wet`` to make the changes. Export your data first.
+
+To remove **all window titles and web addresses** but keep the apps and their times, first turn off the recording of titles as described above. Then run:
+
+.. code-block:: none
+
+    python3 redact_sensitive.py --field title --field url --wet
+
+Answer ``*`` (all buckets), ``regex`` and ``.`` (any text), press Enter, and answer ``y`` for each bucket. On Windows, write ``py`` instead of ``python3``. A long history takes a while: several thousand events a minute.
 
 .. _deleted-text-on-disk:
 
