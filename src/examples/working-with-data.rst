@@ -357,7 +357,7 @@ You can build an HTML page that shows your ActivityWatch data the way you want i
       [custom_static]
       mypage = '/Users/me/mypage'
 
-   On Windows the path looks like ``'C:\Users\me\mypage'``. If the file already has an active line with the same ``[...]``, add yours below it instead of writing the section twice.
+   On Windows the path looks like ``'C:\Users\me\mypage'``. Put the section at the end of the file: a setting such as ``port`` or ``cors`` that comes after it would count as part of it, and the server may not start. If the file already has an active line with the same ``[...]``, add yours below it instead of writing the section twice.
 
 3. Restart ActivityWatch and open http://localhost:5600/pages/mypage/. After a change to the page, reloading it is enough.
 
