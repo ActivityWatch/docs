@@ -12,7 +12,9 @@ Participant instructions — Android (Research Edition)
    Translate as needed. The parts worth linking rather than copying are the mechanics below,
    because those are what change between releases.
 
-   *Last reviewed: 2026-09-17, against v0.14.0b5-research.*
+   *Steps 4 and 5 were last checked on 2027-01-02, against a research build of v0.14.4b3 on
+   Android 14 and 16. The other steps were last reviewed on 2026-09-17, against
+   v0.14.0b5-research.*
 
 The Android Research Edition is a separate build. It installs alongside a normal
 ActivityWatch installation without interfering with it: the Research Edition runs on port
@@ -85,12 +87,13 @@ Step 4 — Confirm the Research Edition badge
 
 After opening the app:
 
-1. The app starts a background service and opens the dashboard in the on-device browser (or
-   you can go to ``http://localhost:5667`` manually).
+1. The app starts a background service and shows the dashboard.
 2. Check that the page says **Research Edition** at the top. If it says only "ActivityWatch"
    without that badge, you may have opened the wrong app or the wrong port. Contact your
    researcher.
 3. Leave the app running in the background for the duration of the study.
+4. Open the app once a week until the study ends. If your phone has stopped it, opening it
+   lets it catch up on the last ten days. Anything older is lost.
 
 Step 5 — Export your data at the end of the study
 --------------------------------------------------
@@ -98,19 +101,18 @@ Step 5 — Export your data at the end of the study
 Do this once, at the end of the study period, while ActivityWatch Research is still running.
 It takes a couple of minutes.
 
-1. Open the **ActivityWatch Research** app (or go to ``http://localhost:5667`` in your
-   browser). Confirm the **Research Edition** badge is visible.
-2. Tap **Raw Data** at the top right. You will see two rows:
-   ``aw-watcher-android_…`` and ``aw-watcher-afk_…``. That is normal.
+1. Open the **ActivityWatch Research** app. Confirm the **Research Edition** badge is
+   visible.
+2. Tap the menu button (three lines) at the top right, then **Raw Data**. You will see
+   several rows, all starting with ``aw-watcher-android``. Some may say "no events". That is
+   normal.
 3. Scroll down to **Import and export buckets**.
 4. Under **Export buckets**, tap **Export all buckets as JSON**.
-5. Your browser will either ask where to save the file or send it straight to your
-   **Downloads** folder without asking. Both are normal, and the export has succeeded as
-   soon as the file exists. If you are not shown a chooser, open your browser's downloads
-   list (or the **Files** app → **Downloads**) and the file will be there.
-6. The file is named ``aw-bucket-export.json``. Upload it where your researcher has asked
-   you to, or use the share sheet to send it to the researcher's upload link if they
-   provided one.
+5. Android asks where to save the file ``aw-buckets-export.json``. Choose a folder you will
+   find again, such as **Downloads**, and tap **Save**.
+6. Upload the file where your researcher has asked you to, or use the share sheet to send it
+   to the researcher's upload link if they provided one. You will find it in the **Files**
+   app, in the folder you chose.
 
 If something looks wrong, contact your researcher rather than searching online. The study
 version behaves differently from the public ActivityWatch.
@@ -127,6 +129,12 @@ A few things specific to the Android Research Edition:
   may kill background services on low-battery or power-save modes. Ask participants to
   add ActivityWatch Research to their battery optimisation exemptions: Settings → Battery
   → Battery optimisation → All apps → ActivityWatch Research → Don't optimise.
+- **Ask participants to open the app once a week.** Android keeps its record of opened apps
+  for ten days, and ActivityWatch reads from that record. If the phone stops the app, the
+  next start can only fill in those ten days. Web pages and media are recorded live and
+  cannot be filled in afterwards. In the export, a lost day cannot be told from a day on
+  which the phone was not used, and ``aw-watcher-android-screen`` can show one long stretch
+  across the gap.
 - **The Research Edition has its own data store, not a shared one.** It has its own
   application ID (``net.activitywatch.android.research``) and its own app data directory,
   so installing it next to a standard ActivityWatch installation does not mix the two
@@ -143,8 +151,11 @@ A few things specific to the Android Research Edition:
 - **Sideloading on Oculus / Meta Quest requires Developer Mode** (see Step 1 above).
   If your study uses VR headsets, confirm with each participant that Developer Mode is on
   before the study period begins, not at export time.
-- **Two buckets is normal.** One window/app watcher and one AFK watcher. See the desktop
-  instructions for the full explanation.
+- **Three buckets is normal.** ``aw-watcher-android`` has the apps,
+  ``aw-watcher-android-screen`` the times the screen was on or off, and
+  ``aw-watcher-android-unlock`` the unlocks. There is no AFK bucket as on the desktop. A
+  participant who turns on the recording of web pages or media gets
+  ``aw-watcher-android-web`` or ``aw-watcher-android-media`` as well.
 - **The exported filename is fixed.** It cannot carry a participant number. Your upload
   form needs a field or a per-participant link — the same constraint as the desktop export.
 - **Battery optimisation and task-killer apps** are the most common reason for missing
