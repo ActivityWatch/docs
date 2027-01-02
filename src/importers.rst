@@ -8,6 +8,7 @@ If you used another time tracker before, these bring its history along. It appea
 - :gh:`TimeToBuildBob/aw-import-manictime`, imports programs, window titles and time away from `ManicTime`_ for Windows. Its tags are on the Timeline page.
 - :gh:`TimeToBuildBob/aw-import-rescuetime`, imports from `RescueTime`_, to the hour. Tried with real data from files; fetching it with an API key has not been tried with a real account yet.
 - :gh:`TimeToBuildBob/aw-import-toggl`, imports the detailed CSV report of `Toggl Track`_, which is part of Toggl Track's paid plans.
+- :gh:`TimeToBuildBob/aw-import-clockify`, imports from `Clockify`_ with an API key. Tried with made-up entries, not with a real account yet.
 
 Importers for other sources:
 
@@ -23,6 +24,7 @@ Importers for other sources:
 .. _ManicTime: https://www.manictime.com/
 .. _RescueTime: https://www.rescuetime.com/
 .. _Toggl Track: https://toggl.com/track/
+.. _Clockify: https://clockify.me/
 .. _Wakatime: https://wakatime.com/	
 .. _Lifecycle: https://apps.apple.com/us/app/life-cycle-track-your-time/id1064955217
 .. _Foqos: https://www.foqos.app/
