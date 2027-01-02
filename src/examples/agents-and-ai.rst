@@ -58,11 +58,18 @@ You can also use the Python client directly:
    start = datetime.fromisoformat("2026-08-03T08:00:00").astimezone()
    end = datetime.fromisoformat("2026-08-03T12:00:00").astimezone()
    hostname = socket.gethostname()
+   # With the browser extension, a video or call in the browser counts as active time, too
+   browsers = [
+       bucket["id"]
+       for bucket in client.get_buckets().values()
+       if bucket["type"] == "web.tab.current" and bucket["hostname"] == hostname
+   ]
 
    query = canonicalEvents(
        DesktopQueryParams(
            bid_window=f"aw-watcher-window_{hostname}",
            bid_afk=f"aw-watcher-afk_{hostname}",
+           bid_browsers=browsers,
        )
    )
    events = client.query(f"{query}\nRETURN = events;", [(start, end)])[0]
@@ -93,6 +100,9 @@ the current version, whose default categories differ a little from the web UI's:
 .. code-block:: sh
 
    pip install "aw-client @ https://github.com/ActivityWatch/aw-client/archive/master.zip"
+
+Version 0.5.15 doesn't count sound in every browser, for example in Brave on Linux;
+:ref:`active-time` has a query that you can adapt.
 
 This produces a bounded, AFK-filtered summary without giving a model raw window
 titles or raw event history.

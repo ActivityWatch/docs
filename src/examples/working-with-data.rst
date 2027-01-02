@@ -44,12 +44,20 @@ The easiest way to get canonical events is using the Python client:
     start = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
     end = start + timedelta(days=1)
 
-    # canonicalEvents builds the query the web UI uses; the server runs it
+    # With the browser extension, a video or call in the browser counts as active time, too
     hostname = socket.gethostname()
+    browsers = [
+        bucket["id"]
+        for bucket in client.get_buckets().values()
+        if bucket["type"] == "web.tab.current" and bucket["hostname"] == hostname
+    ]
+
+    # canonicalEvents builds the query the web UI uses; the server runs it
     query = canonicalEvents(
         DesktopQueryParams(
             bid_window=f"aw-watcher-window_{hostname}",
             bid_afk=f"aw-watcher-afk_{hostname}",
+            bid_browsers=browsers,
         )
     )
     events = client.query(f"{query}\nRETURN = events;", [(start, end)])[0]
@@ -61,6 +69,9 @@ The easiest way to get canonical events is using the Python client:
 If this stops with ``TypeError: 'NoneType' object is not iterable``, you have never saved any categories,
 which version 0.5.15 of ``aw-client`` can't handle. In the web UI, go to **Settings → Categorization**, click
 **Restore defaults** and then **Save**. (**Save** alone stays grey until something has changed.)
+
+That version also doesn't know the app names of all browsers, for example Brave on Linux and macOS and Edge on Linux.
+There, sound in the browser is not counted. :ref:`active-time` has a query that you can adapt to any browser.
 
 Time Spent in a Category
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -97,7 +108,7 @@ Comprehensive Examples
 The `aw-client repository <https://github.com/ActivityWatch/aw-client/tree/master/examples>`_ contains comprehensive, safe examples for working with ActivityWatch data:
 
 **Getting Started:**
-    * `time_spent_today.py <https://github.com/ActivityWatch/aw-client/blob/master/examples/time_spent_today.py>`_ - Simple canonical events example
+    * `time_spent_today.py <https://github.com/ActivityWatch/aw-client/blob/master/examples/time_spent_today.py>`_ - Prints how long you were active today, since midnight
     * `load_dataframe.py <https://github.com/ActivityWatch/aw-client/blob/master/examples/load_dataframe.py>`_ - Load data into pandas for analysis
 
 **Advanced Analysis:**
@@ -135,6 +146,9 @@ groups them by application and sorts them by time spent:
     events = merge_events_by_keys(events, ["app"]);
     RETURN = sort_by_duration(events);
 
+"Not AFK" means that you used the keyboard or mouse. A video or call that you followed without touching them is
+missing here, although the Activity page counts it. :ref:`active-time` shows how to include it.
+
 .. note::
     Query statements must not contain ``//`` comments: both servers reject them with a ``400`` parse error.
     The Python aw-server accepts no comments at all, and aw-server-rust accepts only ``#`` comments.
@@ -158,6 +172,7 @@ Magic Variables
   variable. Sent to ``/api/0/query/`` directly (for example via ``aw-client``), it fails with an
   undefined-variable error, so pass the category rules to ``categorize`` yourself.
 * ``find_bucket(pattern)`` - A server-side function that returns the first bucket id matching a pattern.
+  With data from several computers, name the one you mean: ``find_bucket("aw-watcher-window_", "my-laptop")``.
 
 Example that gives the time spent in each category (run it from the web UI's Query page):
 
@@ -210,6 +225,54 @@ Query Examples
     events = query_bucket("my_bucket");
     events = merge_events_by_keys(events, ["app", "title"]);
     RETURN = events;
+
+.. _active-time:
+
+Active Time, as on the Activity Page
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The Activity page adds two kinds of time in which you touched neither keyboard nor mouse: when the browser in
+front played sound (this needs the :doc:`browser extension </watchers>`), and when an app was in front that you
+set as always active. This query does the first, for Firefox. You can run it on the web UI's Query page:
+
+.. code-block:: javascript
+
+    windows = flood(query_bucket(find_bucket("aw-watcher-window_")));
+    active = flood(query_bucket(find_bucket("aw-watcher-afk_")));
+    active = filter_keyvals(active, "status", ["not-afk"]);
+
+    sound = flood(query_bucket(find_bucket("aw-watcher-web-firefox")));
+    sound = filter_keyvals(sound, "audible", [true]);
+    front = filter_keyvals_regex(windows, "app", "(?i)firefox");
+    sound = filter_period_intersect(sound, front);
+    active = period_union(active, sound);
+
+    RETURN = sum_durations(active);
+
+The result is a number of seconds. (Older versions show it only after you choose **Raw JSON** below the query.)
+Music behind another window doesn't count; the two lines with ``front`` see to that.
+
+* **Another browser:** change the bucket and the app name. For several browsers, repeat the five lines in the
+  middle for each. A bucket that doesn't exist stops the query with an error, so a program has to ask
+  ``/api/0/buckets/`` first. The :ref:`sample page <own-page>` below does that, and has the app names of six browsers.
+* **Several computers:** if the server has data from more than one, add the computer's name to all three
+  ``find_bucket`` calls, like ``find_bucket("aw-watcher-window_", "my-laptop")``. Otherwise the query can mix them.
+* **Always active apps:** add these lines before ``RETURN``, with your own pattern instead of ``zoom``:
+
+  .. code-block:: javascript
+
+      always = filter_keyvals_regex(windows, "app", "(?i)zoom");
+      active = period_union(active, always);
+
+* **Time per app:** to get the apps instead of the total, replace the last line:
+
+  .. code-block:: javascript
+
+      events = filter_period_intersect(windows, active);
+      events = merge_events_by_keys(events, ["app"]);
+      RETURN = sort_by_duration(events);
+
+On the Activity page a day starts at 04:00, unless you changed that in the settings. Compare the same hours.
 
 **Practical Python example** - The `query_client.py <https://github.com/ActivityWatch/docs/blob/master/src/examples/query_client.py>`_ file demonstrates:
 
