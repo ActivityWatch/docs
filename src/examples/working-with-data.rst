@@ -437,6 +437,45 @@ If you have set an :doc:`API key </security>`, the page also has to send the hea
 
    If you only want to see what another watcher recorded, such as the artists from aw-watcher-spotify, you don't need a page: add the visualization *Top Bucket Data*, and choose the bucket and the field.
 
+.. _screenshot-page:
+
+Look Through Screenshots of Your Day
+------------------------------------
+
+ActivityWatch takes no screenshots itself, but there are watchers that do, for example :gh:`InertialG/aw-watcher-screenshot` (Windows, macOS, Linux). They save the pictures in a folder, and the Timeline shows only the file names. This page shows the pictures of a day with a slider, and above each one the time and the window that was open.
+
+1. Set up the watcher. For the one above, download it from its releases page, save its ``config.toml.example`` as ``config.toml`` next to it, and change these lines:
+
+   .. code-block:: toml
+
+      [trigger]
+      interval_secs = 15          # look at the screen every 15 seconds, not less often
+      # timeout_secs = 3600       # without the "#", it stops after an hour
+
+      [cache]
+      cache_dir = '/Users/me/screenshots'
+
+      [s3]
+      enabled = false             # true uploads your pictures
+
+   Start it in that folder with ``--config config.toml``. It saves a picture when the screen has changed enough, and otherwise about one a minute (``force_interval_secs``). For an interval of more than 15 seconds, also raise ``pulse_time`` to at least four times the interval; otherwise the watcher ignores the whole file and stops after 20 seconds.
+
+2. Save this file as ``index.html`` in the folder with the pictures: :download:`index.html <screenshots/index.html>`.
+
+3. Tell ActivityWatch about the folder, as in step 2 of :ref:`own-page`, with the name ``screenshots``:
+
+   .. code-block:: toml
+
+      [server.custom_static]
+      screenshots = '/Users/me/screenshots'
+
+   With aw-server-rust the first line is ``[custom_static]``.
+
+4. Restart ActivityWatch and open http://localhost:5600/pages/screenshots/. Move through the day with the mouse, or click the slider and use the arrow keys.
+
+.. warning::
+   Screenshots show everything, also passwords and other people's messages. Every program on your computer can open these pages, and if you let other devices reach ActivityWatch, so can they: an :doc:`API key </security>` doesn't protect them. This watcher never deletes a picture, so empty the folder from time to time.
+
 Exporting Data
 --------------
 
