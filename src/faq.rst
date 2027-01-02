@@ -322,7 +322,11 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
        sqlite3 restored.db "SELECT count(*) FROM events WHERE bucketrow NOT IN (SELECT id FROM buckets);"
 
-   It should print ``0``. If it doesn't, the list of buckets was on a damaged page, and ActivityWatch would start without an error but not show those events. If you have an older copy of the same ``sqlite.db``, called ``backup.db`` here, take the list from there before you start ActivityWatch, and check again::
+   It should print ``0``. If it doesn't, the list of buckets was on a damaged page, and ActivityWatch would start without an error but not show those events.
+
+   There is an exception in the classic Python server: automatic recovery can already have put the events into placeholder buckets named ``recovered-N``, with client ``sqlite-recover`` and unknown type and hostname. Then the missing-bucket count can be ``0`` even though Activity reports cannot find the original history. These placeholders retain salvaged event contents, not the original bucket identities. The copy commands below fill missing bucket rows; ``INSERT OR IGNORE`` cannot replace existing placeholders. If you have these placeholders, keep the current database and its ``.corrupt-*`` copies and ask for help before continuing. Do not replace placeholder rows or merge them with new watcher buckets on your own.
+
+   If you have an older backup from this exact database's history, called ``backup.db`` here, take the list from there before you start ActivityWatch, and check again. A database from another installation is not interchangeable, even with matching bucket names or hostname: the internal numeric IDs can refer to different buckets, assigning recovered events to the wrong history. Do not copy bucket rows when you cannot establish that the backup belongs to the same database history::
 
        sqlite3 restored.db "ATTACH 'backup.db' AS old;" "INSERT OR IGNORE INTO buckets SELECT * FROM old.buckets;"
 
@@ -332,6 +336,8 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
    Without an older copy, or if the number still isn't ``0`` because the copy is older than some buckets, keep both ``restored.db`` and the original file: the events are still in them. In the classic version, use ``eventmodel``, ``bucket_id``, ``key`` and ``bucketmodel`` instead of ``events``, ``bucketrow``, ``id`` and ``buckets``. If you have to name the columns there, use exactly ``key, id, created, name, type, client, hostname`` in both places.
 
+   For bucket rows restored from an older backup, metadata reflects that older backup. The explicit-column fallback above does not restore custom metadata in omitted columns. A partial backup may not describe buckets created after it; it cannot establish the identities of those events. Keep the originals even if some history becomes visible again.
+
 6. ``.dump`` does not copy the schema version. Check it on the new file with ``sqlite3 restored.db 'PRAGMA user_version;'``, and if it prints ``0``, set it to the number from step 3::
 
        sqlite3 restored.db 'PRAGMA user_version = N;'
@@ -340,7 +346,7 @@ You see this in the log when the server doesn't start, or in a red box in the we
 
 7. Move the damaged ``sqlite.db`` (and its ``-wal``/``-shm`` files) out of the way, rename ``restored.db`` to ``sqlite.db``, and start ActivityWatch again.
 
-Events that sat on damaged pages are lost; if step 5 found no problem, everything else comes back. Background and reports: `aw-server#89 <https://github.com/ActivityWatch/aw-server/issues/89>`_.
+Recovery can be incomplete. A missing-bucket count of ``0`` or a successful ``PRAGMA integrity_check`` does not prove that events have the right bucket identities or that all history was recovered. After restarting, check the expected bucket names, hosts and historical date ranges before treating the result as recovered. Retain the original files and backups while anything is uncertain. Background and reports: `aw-server#89 <https://github.com/ActivityWatch/aw-server/issues/89>`_.
 
 ..
     What happens when my computer is off or asleep?
