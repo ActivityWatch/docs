@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Screenshots</title>
+<style>
+  body { font-family: sans-serif; margin: 1em; background: white; color: #222; }
+  #slider { width: 100%; }
+  #pictures img { max-width: 100%; margin-top: 0.5em; border: 1px solid #ccc; }
+</style>
+
+<input type="date" id="day">
+<input type="range" id="slider" min="0" max="0" value="0" aria-label="Time">
+<div id="status">Loading...</div>
+<div id="pictures"></div>
+
+<script>
+  // Save this file as index.html in the folder where your screenshot watcher puts its pictures.
+  const params = new URLSearchParams(location.search);
+  const [day, slider, status, pictures] = ['day', 'slider', 'status', 'pictures'].map(id =>
+    document.getElementById(id)
+  );
+  let shots = []; // one per screenshot, oldest first: { time, files, windows }
+  let loads = 0;
+
+  // The pictures of an event, as paths inside this folder.
+  function filesOf(data) {
+    // InertialG/aw-watcher-screenshot: one picture per monitor, in any order
+    if (data.images) return data.images.sort((a, b) => a.monitor_id - b.monitor_id).map(image => image.object_key);
+    if (data.path) return [data.path.split(/[\\/]/).pop()]; // watchers that record the full path
+    return [];
+  }
+
+  // The window that was open then. There is about a second between two recorded windows, so take the nearest.
+  function titleAt(time, windows) {
+    let [best, smallest] = ['', 2000]; // milliseconds
+    for (const { timestamp, duration, data } of windows) {
+      const from = new Date(timestamp);
+      const distance = Math.max(from - time, time - from - duration * 1000, 0);
+      if (distance < smallest) [best, smallest] = [`${data.app}: ${data.title}`, distance];
+    }
+    return best;
+  }
+
+  async function getJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
+    return response.json();
+  }
+
+  // The dashboard adds ?start=...&end=... when it shows this page. Opened on its own, the page has a date field.
+  function period() {
+    if (params.get('start')) return [new Date(params.get('start')), new Date(params.get('end'))];
+    const [year, month, date] = day.value.split('-').map(Number);
+    return [new Date(year, month - 1, date), new Date(year, month - 1, date + 1)];
+  }
+
+  async function load() {
+    const [start, end] = period();
+    const buckets = Object.values(await getJson('/api/0/buckets/'));
+    const range = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: -1 });
+    const eventsOf = bucket => getJson(`/api/0/buckets/${encodeURIComponent(bucket.id)}/events?${range}`);
+
+    const hostname = params.get('hostname');
+    const found = [];
+    for (const bucket of buckets) {
+      if (!bucket.id.includes('screenshot') || (hostname && bucket.hostname !== hostname)) continue;
+      const windowBuckets = buckets.filter(b => b.type === 'currentwindow' && b.hostname === bucket.hostname);
+      const windows = (await Promise.all(windowBuckets.map(eventsOf))).flat();
+      const seen = new Set(); // a watcher can record a picture again while nothing changes
+      for (const event of (await eventsOf(bucket)).reverse()) {
+        const time = new Date(event.timestamp);
+        const files = filesOf(event.data);
+        // An event from before the period is cut to its start.
+        if (time > start && !seen.has(files.join())) found.push({ time, files, windows });
+        seen.add(files.join());
+      }
+    }
+    return found.sort((a, b) => a.time - b.time);
+  }
+
+  function show() {
+    const shot = shots[slider.value];
+    pictures.replaceChildren();
+    if (!shot) {
+      status.textContent = 'No screenshots in this period.';
+      return;
+    }
+    const place = `${+slider.value + 1} of ${shots.length}`;
+    status.textContent = `${shot.time.toLocaleString()} (${place}) ${titleAt(shot.time, shot.windows)}`;
+    for (const file of shot.files) {
+      const image = new Image();
+      image.src = file.split('/').map(encodeURIComponent).join('/');
+      image.alt = `${file} is not in this folder (any more).`;
+      pictures.append(image);
+    }
+  }
+
+  function fill(found) {
+    shots = found;
+    slider.max = Math.max(shots.length - 1, 0);
+    slider.value = 0;
+    show();
+  }
+
+  async function start() {
+    const thisLoad = ++loads;
+    fill([]);
+    status.textContent = 'Loading...';
+    try {
+      const found = await load();
+      if (thisLoad === loads) fill(found); // unless another day was chosen in the meantime
+    } catch (error) {
+      if (thisLoad === loads) status.textContent = error;
+    }
+  }
+
+  const now = new Date();
+  day.value = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  day.hidden = params.has('start');
+  day.addEventListener('change', () => day.value && start());
+  slider.addEventListener('input', show);
+  start();
+</script>
