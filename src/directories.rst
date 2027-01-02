@@ -115,7 +115,7 @@ Configuration files for each component.
 - macOS: ``~/Library/Application Support/activitywatch/aw-server-rust``
 - Linux: ``~/.config/activitywatch/aw-server-rust``, or the path defined by the :code:`$XDG_CONFIG_HOME` environment variable.
 
-Other components have their own config directories, e.g. ``aw-watcher-afk``, ``aw-watcher-window``.
+Other components have their own config directories, e.g. ``aw-server``, ``aw-watcher-afk``, ``aw-watcher-window``. On Windows these are one folder deeper: ``C:\Users\<USER>\AppData\Local\activitywatch\activitywatch\aw-server``.
 
 .. _logs-directory:
 

@@ -8,7 +8,7 @@ theme's static files, so writing subsets to src/_static/css/fonts/<same name>.wo
 theme's copies in the build without changing theme.css or conf.py.
 
 theme.css also embeds Font Awesome 4.7 (77 KB woff2, 675 icons), but a built page draws at most
-about ten of them (home, bars, GitHub, prev/next arrows, admonition, nav expand/collapse, plus the
+about ten of them (home, bars, GitHub, prev/next arrows, admonition, download, nav expand/collapse, plus the
 caret/book of the RTD version menu). FA_UNICODES lists those; --check fails if any theme.css rule
 whose classes all occur in the built HTML/JS, or any page text, uses an FA codepoint not in the subset.
 
@@ -37,6 +37,7 @@ UNICODES = ("U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0
 FA = "fontawesome-webfont"
 FA_ICONS = {
     0xF015: "home (sidebar project link, breadcrumbs)", 0xF02D: "book (RTD version menu, js/versions.js)",
+    0xF019: "download (:download: links)",
     0xF06A: "exclamation-circle (admonition titles)", 0xF09B: "github (Edit on GitHub)",
     0xF0A8: "arrow-circle-left (Previous)", 0xF0A9: "arrow-circle-right (Next)", 0xF0C9: "bars (mobile nav)",
     0xF0D7: "caret-down (RTD version menu / version switch)", 0xF147: "minus-square-o (nav collapse)",

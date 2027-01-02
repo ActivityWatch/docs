@@ -18,7 +18,7 @@ These settings go under the ``[server]`` section of ``aw-server/aw-server.toml``
 - ``host`` Address to bind the server to. The default is ``localhost``. Binding to any other address exposes the server to the network, see :doc:`remote-server`.
 - ``port`` Port number to start the server on.
 - ``storage`` Type of storage for holding buckets and events. Supported types are ``peewee`` (the default) and ``memory`` (nothing is saved, useful in testing). If you have it set to ``sqlite``, see :ref:`removed-sqlite-storage`.
-- ``cors_origins`` Comma-separated list of allowed origins for CORS (Cross-Origin Resource Sharing). Useful in testing and development to let other origins access the ActivityWatch API, such as aw-webui in development mode on port 27180. Don't set it to ``"*"``: every website you visit could then read your ActivityWatch data. The ActivityWatch extensions for Chrome and Firefox work without this setting.
+- ``cors_origins`` Comma-separated list of allowed origins for CORS (Cross-Origin Resource Sharing). Useful in testing and development to let other origins access the ActivityWatch API, such as aw-webui in development mode on port 27180. Don't set it to ``"*"``: every website you visit could then read your ActivityWatch data. The ActivityWatch extensions for Chrome and Firefox work without this setting. Neither does :ref:`a page of your own <own-page>` need it. Write the addresses in one pair of quotes, without spaces: ``cors_origins = "http://localhost:8000,http://localhost:3000"``. Up to v0.14.6, a list in square brackets keeps the server from starting.
 - ``query_cache`` Whether to cache query results for finished past periods in memory. The default is ``true``.
 - ``custom_static`` A table under ``[server.custom_static]`` mapping watcher names to directories containing their :ref:`custom visualizations <custom-visualizations>`.
 
@@ -31,7 +31,7 @@ These settings go at the top level of ``aw-server-rust/config.toml`` (there is n
 
 - ``address`` Address to bind the server to. The default is ``127.0.0.1``. Binding to any other address exposes the server to the network, see :doc:`remote-server`.
 - ``port`` Port number to start the server on.
-- ``cors`` List of allowed origins for CORS (Cross-Origin Resource Sharing). Useful in testing and development to let other origins access the ActivityWatch API, such as aw-webui in development mode on port 27180.
+- ``cors`` List of allowed origins for CORS (Cross-Origin Resource Sharing). Useful in testing and development to let other origins access the ActivityWatch API, such as aw-webui in development mode on port 27180. Write a list, also for a single address: ``cors = ["http://localhost:8000"]``. :ref:`A page of your own <own-page>` doesn't need it.
 - ``cors_regex`` List of regular expressions matching additional allowed CORS origins.
 - ``custom_static`` A table mapping watcher names to directories containing their :ref:`custom visualizations <custom-visualizations>`.
 - ``api_key`` Under an ``[auth]`` section: an optional API key that clients must send to access the API. Authentication is disabled when it is unset, see :doc:`security`.
