@@ -77,7 +77,9 @@ Remove what is already stored
 - Open **Data** in the web interface, open the bucket, and edit or delete single events. Deleting a bucket there removes all its events.
 - For many events, use the script `redact_sensitive.py <https://github.com/ActivityWatch/aw-client/blob/master/examples/redact_sensitive.py>`__. It replaces text with ``REDACTED`` and keeps the times. It needs Python and ``pip install aw-client``, and ActivityWatch has to be running. If ``pip`` answers ``externally-managed-environment``, as on newer Debian, Ubuntu and Fedora, run ``python3 -m venv aw-venv`` and ``source aw-venv/bin/activate`` first, and stay in that terminal. It asks what to look for and only shows what it would change; add ``--wet`` to make the changes. Export your data first.
 
-To remove **all window titles and web addresses** but keep the apps and their times, first stop recording new ones: set ``exclude_title = true`` as described above, and turn off or remove the browser extension. With ``aw-awatcher``, use its own filters. Open the link to the script, download the file with the button at the top right, and open a terminal in the folder where you saved it. Then run:
+To remove **all window titles and web addresses** but keep the apps and their times, first stop recording new ones: set ``exclude_title = true`` as described above, and turn off or remove the browser extension. With ``aw-awatcher``, use its own filters. Open the link to the script, download the file with the button at the top right, and go to the folder where you saved it in a terminal, for example with ``cd Downloads``. If you needed ``aw-venv`` above, use the terminal in which you activated it.
+
+This can't be undone, so :doc:`export your data <exporting-data>` first. To see what would change, leave out ``--wet``. Then run:
 
 .. code-block:: none
 
