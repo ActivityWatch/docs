@@ -460,6 +460,8 @@ ActivityWatch takes no screenshots itself, but there are watchers that do, for e
 
    Start it in that folder with ``--config config.toml``. It saves a picture when the screen has changed enough, and otherwise about one a minute (``force_interval_secs``). For an interval of more than 15 seconds, also raise ``pulse_time`` to at least four times the interval; otherwise the watcher ignores the whole file and stops after 20 seconds.
 
+   If you have set an :doc:`API key </security>`, this doesn't work: neither the watcher nor the page below sends the key, and the watcher stops right away with "401 Unauthorized".
+
 2. Save this file as ``index.html`` in the folder with the pictures: :download:`index.html <screenshots/index.html>`.
 
 3. Tell ActivityWatch about the folder, as in step 2 of :ref:`own-page`, with the name ``screenshots``:
