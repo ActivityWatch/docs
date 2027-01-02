@@ -75,9 +75,9 @@ Remove what is already stored
 -----------------------------
 
 - Open **Data** in the web interface, open the bucket, and edit or delete single events. Deleting a bucket there removes all its events.
-- For many events, use the script `redact_sensitive.py <https://github.com/ActivityWatch/aw-client/blob/master/examples/redact_sensitive.py>`__. It replaces text with ``REDACTED`` and keeps the times. It needs Python and ``pip install aw-client``, and ActivityWatch has to be running. It asks what to look for and only shows what it would change; add ``--wet`` to make the changes. Export your data first.
+- For many events, use the script `redact_sensitive.py <https://github.com/ActivityWatch/aw-client/blob/master/examples/redact_sensitive.py>`__. It replaces text with ``REDACTED`` and keeps the times. It needs Python and ``pip install aw-client``, and ActivityWatch has to be running. If ``pip`` answers ``externally-managed-environment``, as on newer Debian, Ubuntu and Fedora, run ``python3 -m venv aw-venv`` and ``source aw-venv/bin/activate`` first, and stay in that terminal. It asks what to look for and only shows what it would change; add ``--wet`` to make the changes. Export your data first.
 
-To remove **all window titles and web addresses** but keep the apps and their times, first turn off the recording of titles as described above. Open the link to the script, download the file with the button at the top right, and open a terminal in the folder where you saved it. Then run:
+To remove **all window titles and web addresses** but keep the apps and their times, first stop recording new ones: set ``exclude_title = true`` as described above, and turn off or remove the browser extension. With ``aw-awatcher``, use its own filters. Open the link to the script, download the file with the button at the top right, and open a terminal in the folder where you saved it. Then run:
 
 .. code-block:: none
 
@@ -85,14 +85,16 @@ To remove **all window titles and web addresses** but keep the apps and their ti
 
 Answer ``*`` (all buckets), ``regex`` and ``.`` (any text), press Enter, and answer ``y`` for each bucket. On Windows, write ``py`` instead of ``python3``. A long history takes a while: several thousand events a minute.
 
+The old text can still be in the database file afterwards. The next section says how to remove it there, too.
+
 .. _deleted-text-on-disk:
 
 Remove deleted text from the disk, too
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-What you delete is gone from the web interface at once. In v0.14.6 and earlier, its text can still be found in the database file with a text editor, until new events happen to overwrite it. Updating ActivityWatch doesn't remove it either. If it has to be gone:
+What you delete or replace is gone from the web interface at once. In v0.14.6 and earlier, its text can still be found in the database file with a text editor, until new events happen to overwrite it. Updating ActivityWatch doesn't remove it either. If it has to be gone:
 
-1. Delete the events or buckets as described above, then quit ActivityWatch from the tray icon.
+1. Delete the events or buckets, or replace their text, as described above, then quit ActivityWatch from the tray icon.
 2. Get the ``sqlite3`` program from `sqlite.org <https://sqlite.org/download.html>`__ ("Precompiled Binaries", ``sqlite-tools``).
 3. In the :ref:`data directory <data-directory>`, open a terminal in the folder of your server and rewrite the database file.
 
