@@ -169,6 +169,10 @@ todo_include_todos = False
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 
+# Copied to the root of the build. Read the Docs serves llms.txt from there as
+# https://docs.activitywatch.net/llms.txt
+html_extra_path = ["_extra"]
+
 html_title = ""
 html_logo = "../media/banners/banner.png"
 html_favicon = "../media/logo/logo.ico"
